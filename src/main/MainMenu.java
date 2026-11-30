@@ -1,3 +1,4 @@
+
 package main;
 
 import java.util.List;
@@ -5,7 +6,7 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 10;
+    private static final int EXIT_SELECTION = 12;
 
     private final Bank bank;
     private final Scanner keyboardInput;
@@ -19,9 +20,11 @@ public class MainMenu {
         while (true) {
             System.out.print("Enter your SSN (123-45-6789): ");
             String input = keyboardInput.nextLine();
+
             if (BankAccount.isValidSsn(input)) {
                 return input;
             }
+
             System.out.println("Invalid SSN. Please try again.");
         }
     }
@@ -37,38 +40,55 @@ public class MainMenu {
         System.out.println("7. Make a withdrawal");
         System.out.println("8. Open a new account");
         System.out.println("9. Close an account");
-        System.out.println("10. Exit the app");
+        System.out.println("10. Merge accounts");
+        System.out.println("11. Freeze or unfreeze an account");
+        System.out.println("12. Exit the app");
     }
 
     public int getUserSelection(int maxSelection) {
-        return readSelection(maxSelection, "Please make a selection: ");
+        return readSelection(
+            maxSelection,
+            "Please make a selection: "
+        );
     }
 
     private int readSelection(int maxSelection, String prompt) {
         while (true) {
             System.out.print(prompt);
+
             try {
-                int selection = Integer.parseInt(keyboardInput.nextLine().trim());
+                int selection = Integer.parseInt(
+                    keyboardInput.nextLine().trim()
+                );
+
                 if (selection >= 1 && selection <= maxSelection) {
                     return selection;
                 }
             } catch (NumberFormatException exception) {
                 // Invalid input is handled below.
             }
-            System.out.println("Invalid selection. Please try again.");
+
+            System.out.println(
+                "Invalid selection. Please try again."
+            );
         }
     }
 
     private Double readNumber(String prompt) {
         System.out.print(prompt);
+
         try {
-            double number = Double.parseDouble(keyboardInput.nextLine().trim());
+            double number = Double.parseDouble(
+                keyboardInput.nextLine().trim()
+            );
+
             if (Double.isFinite(number)) {
                 return number;
             }
         } catch (NumberFormatException exception) {
             // Invalid input is handled below.
         }
+
         System.out.println("Please enter a valid number.");
         return null;
     }
@@ -84,102 +104,177 @@ public class MainMenu {
             case 7 -> performWithdraw();
             case 8 -> openNewAccount();
             case 9 -> closeExistingAccount();
-            case 10 -> System.out.println("Thank you for using the 237 Bank App!");
+
+            case 10 -> System.out.println(
+                "Merge accounts is not available yet."
+            );
+
+            case 11 -> performFreezeAccount();
+
+            case 12 -> System.out.println(
+                "Thank you for using the 237 Bank App!"
+            );
+
             default -> System.out.println("Invalid selection.");
         }
     }
 
     public void performDeposit() {
-        BankAccount account = selectAccount("Which account would you like to deposit into?");
-        Double amount = readNumber("How much would you like to deposit: ");
-        if (amount == null) return;
+        BankAccount account = selectAccount(
+            "Which account would you like to deposit into?"
+        );
+
+        Double amount = readNumber(
+            "How much would you like to deposit: "
+        );
+
+        if (amount == null) {
+            return;
+        }
 
         try {
             account.deposit(amount);
             printBalance(account);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Deposit", exception);
         }
     }
 
     public void performWithdraw() {
-        BankAccount account = selectAccount("Which account would you like to withdraw from?");
-        Double amount = readNumber("How much would you like to withdraw: ");
-        if (amount == null) return;
+        BankAccount account = selectAccount(
+            "Which account would you like to withdraw from?"
+        );
+
+        Double amount = readNumber(
+            "How much would you like to withdraw: "
+        );
+
+        if (amount == null) {
+            return;
+        }
 
         try {
             account.withdraw(amount);
             printBalance(account);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Withdrawal", exception);
         }
     }
 
     public void performTransfer() {
         if (bank.getNumberOfAccounts() < 2) {
-            System.out.println("You need at least two accounts to make a transfer.");
+            System.out.println(
+                "You need at least two accounts to make a transfer."
+            );
             return;
         }
 
-        BankAccount source = selectAccount("Which account would you like to transfer from?");
-        BankAccount destination = selectAccount("Which account would you like to transfer to?");
+        BankAccount source = selectAccount(
+            "Which account would you like to transfer from?"
+        );
+
+        BankAccount destination = selectAccount(
+            "Which account would you like to transfer to?"
+        );
+
         if (source == destination) {
-            System.out.println("Transfer failed: cannot transfer to the same account.");
+            System.out.println(
+                "Transfer failed: cannot transfer to the same account."
+            );
             return;
         }
 
-        Double amount = readNumber("How much would you like to transfer: ");
-        if (amount == null) return;
+        Double amount = readNumber(
+            "How much would you like to transfer: "
+        );
+
+        if (amount == null) {
+            return;
+        }
 
         try {
             source.transfer(destination, amount);
             System.out.println("Transfer complete.");
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Transfer", exception);
         }
-        System.out.printf("From account balance: $%.2f%n", source.getBalance());
-        System.out.printf("To account balance: $%.2f%n", destination.getBalance());
+
+        System.out.printf(
+            "From account balance: $%.2f%n",
+            source.getBalance()
+        );
+
+        System.out.printf(
+            "To account balance: $%.2f%n",
+            destination.getBalance()
+        );
     }
 
     public void performCollectFee() {
-        BankAccount account = selectAccount("Which account should the fee be collected from?");
-        Double amount = readNumber("Enter fee amount to collect: ");
-        if (amount == null) return;
+        BankAccount account = selectAccount(
+            "Which account should the fee be collected from?"
+        );
+
+        Double amount = readNumber(
+            "Enter fee amount to collect: "
+        );
+
+        if (amount == null) {
+            return;
+        }
 
         try {
             account.collectFee(amount);
             printBalance(account);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Fee collection", exception);
         }
     }
 
     public void performAddInterest() {
-        BankAccount account = selectAccount("Which account should receive the interest payment?");
-        Double interestRate = readNumber("Enter interest rate (%): ");
-        if (interestRate == null) return;
+        BankAccount account = selectAccount(
+            "Which account should receive the interest payment?"
+        );
+
+        Double interestRate = readNumber(
+            "Enter interest rate (%): "
+        );
+
+        if (interestRate == null) {
+            return;
+        }
 
         try {
             account.addInterest(interestRate);
             printBalance(account);
-        } catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Interest payment", exception);
         }
     }
 
     public void displayBalance() {
-        BankAccount account = selectAccount("Which account's balance would you like to check?");
+        BankAccount account = selectAccount(
+            "Which account's balance would you like to check?"
+        );
+
         printBalance(account);
     }
 
     private void printBalance(BankAccount account) {
-        System.out.printf("Account #%s balance: $%.2f%n",
-                account.getAccountNumber(), account.getBalance());
+        System.out.printf(
+            "Account #%s balance: $%.2f%n",
+            account.getAccountNumber(),
+            account.getBalance()
+        );
     }
 
     public void viewTransactionHistory() {
-        BankAccount account = selectAccount("Which account's history would you like to view?");
-        List<BankAccount.Transaction> history = account.getTransactionHistory();
+        BankAccount account = selectAccount(
+            "Which account's history would you like to view?"
+        );
+
+        List<BankAccount.Transaction> history =
+            account.getTransactionHistory();
 
         if (history.isEmpty()) {
             System.out.println("No transactions yet.");
@@ -187,74 +282,166 @@ public class MainMenu {
         }
 
         System.out.println("Transaction history:");
-        System.out.printf("%-14s %12s %14s%n", "Type", "Amount", "Balance");
+        System.out.printf(
+            "%-14s %12s %14s%n",
+            "Type",
+            "Amount",
+            "Balance"
+        );
+
         for (BankAccount.Transaction transaction : history) {
-            String sign = transaction.getType().isCredit() ? "+" : "-";
-            System.out.printf("%-14s %12s %14s%n",
+            String sign = transaction.getType().isCredit()
+                ? "+"
+                : "-";
+
+            System.out.printf(
+                "%-14s %12s %14s%n",
                 transaction.getType().getLabel(),
-                String.format("%s$%.2f", sign, transaction.getAmount()),
-                String.format("$%.2f", transaction.getBalanceAfter()));
+                String.format(
+                    "%s$%.2f",
+                    sign,
+                    transaction.getAmount()
+                ),
+                String.format(
+                    "$%.2f",
+                    transaction.getBalanceAfter()
+                )
+            );
         }
     }
 
     public void openNewAccount() {
         BankAccount newAccount = bank.openAccount();
-        System.out.printf("New account opened! Account #%s (SSN %s)%n",
-                newAccount.getAccountNumber(), newAccount.getMaskedSsn());
-        System.out.printf("You now have %d accounts.%n",
-                bank.getNumberOfAccounts());
+
+        System.out.printf(
+            "New account opened! Account #%s (SSN %s)%n",
+            newAccount.getAccountNumber(),
+            newAccount.getMaskedSsn()
+        );
+
+        System.out.printf(
+            "You now have %d accounts.%n",
+            bank.getNumberOfAccounts()
+        );
     }
 
     public void closeExistingAccount() {
         int accountCount = bank.getNumberOfAccounts();
 
         if (accountCount == 1) {
-            System.out.println("You cannot close your only account.");
+            System.out.println(
+                "You cannot close your only account."
+            );
             return;
         }
 
         displayAccounts();
+
         int accountNumber = readSelection(
-                accountCount, "Select the account number to close: ");
+            accountCount,
+            "Select the account number to close: "
+        );
 
         closeSelectedAccount(accountNumber - 1);
     }
 
+    // Freeze and unfreeze account functionality.
+
+    public void performFreezeAccount() {
+        BankAccount account = selectAccount(
+            "Which account would you like to freeze or unfreeze?"
+        );
+
+        if (account.isFrozen()) {
+            account.unfreeze();
+
+            System.out.printf(
+                "Account #%s has been unfrozen successfully.%n",
+                account.getAccountNumber()
+            );
+
+            System.out.println(
+                "All account transactions have been restored."
+            );
+        } else {
+            account.freeze();
+
+            System.out.printf(
+                "Account #%s has been frozen.%n",
+                account.getAccountNumber()
+            );
+
+            System.out.println(
+                "All transactions on this account are now restricted."
+            );
+
+            System.out.println(
+                BankAccount.FROZEN_ACCOUNT_REASON
+            );
+        }
+    }
+
     private BankAccount selectAccount(String prompt) {
         int accountCount = bank.getNumberOfAccounts();
+
         if (accountCount == 1) {
             return bank.getAccount(0);
         }
 
         System.out.println(prompt);
         displayAccounts();
-        int accountNumber = readSelection(accountCount, "Select an account number: ");
+
+        int accountNumber = readSelection(
+            accountCount,
+            "Select an account number: "
+        );
+
         return bank.getAccount(accountNumber - 1);
     }
 
     private void displayAccounts() {
-        for (int index = 0; index < bank.getNumberOfAccounts(); index++) {
+        for (int index = 0;
+                index < bank.getNumberOfAccounts();
+                index++) {
+
             BankAccount account = bank.getAccount(index);
-            System.out.printf("%d. Account #%s  Balance: $%.2f%n",
-                    index + 1, account.getAccountNumber(), account.getBalance());
+
+            String status = account.isFrozen()
+                ? "Frozen"
+                : "Active";
+
+            System.out.printf(
+                "%d. Account #%s  Balance: $%.2f  Status: %s%n",
+                index + 1,
+                account.getAccountNumber(),
+                account.getBalance(),
+                status
+            );
         }
     }
 
     private void closeSelectedAccount(int accountIndex) {
         try {
             double payout = bank.closeAccount(accountIndex);
-            System.out.printf("Account closed. Payout: $%.2f%n", payout);
+
+            System.out.printf(
+                "Account closed. Payout: $%.2f%n",
+                payout
+            );
         } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Account closure", exception);
         }
     }
 
     private void printFailure(String operation, Exception exception) {
-        System.out.println(operation + " failed: " + exception.getMessage());
+        System.out.println(
+            operation + " failed: " + exception.getMessage()
+        );
     }
 
     public void run() {
         int selection;
+
         do {
             displayOptions();
             selection = getUserSelection(EXIT_SELECTION);
