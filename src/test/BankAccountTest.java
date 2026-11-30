@@ -154,6 +154,25 @@ public class BankAccountTest {
     }
 
     @Test
+    public void correctPasswordGrantsAccess() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        System.setIn(new ByteArrayInputStream("ab12\n".getBytes()));
+        new MainMenu().performAdminLogin();
+        assertTrue(output.toString().contains("Admin access granted."));
+    }
+
+    @Test
+    public void wrongPasswordIsDenied() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        System.setIn(new ByteArrayInputStream("wrong\n".getBytes()));
+        new MainMenu().performAdminLogin();
+        assertTrue(output.toString().contains("Incorrect password."));
+        assertFalse(output.toString().contains("Admin access granted."));
+    }
+
+    @Test
     public void testNewCustomerHasOneAccount() {
         Customer customer = new Customer();
         assertEquals(1, customer.getNumberOfAccounts());

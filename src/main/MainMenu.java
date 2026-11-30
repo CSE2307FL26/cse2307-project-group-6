@@ -6,9 +6,9 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 12;
+    private static final int ADMIN_SELECTION = 10;
+    private static final int EXIT_SELECTION = 11;
     private static final String ADMIN_PASSWORD = "ab12";
-    private static final int ADMIN_BACK_SELECTION = 3;
 
     private final Bank bank;
     private final Scanner keyboardInput;
@@ -38,16 +38,15 @@ public class MainMenu {
         System.out.println("\nWelcome to the 237 Bank App!");
         System.out.println("1. Make a deposit");
         System.out.println("2. View transaction history");
-        System.out.println("3. Collect a fee (Administrator)");
-        System.out.println("4. Transfer to another account");
-        System.out.println("5. Check account balance");
-        System.out.println("6. Add interest payment (Administrator)");
-        System.out.println("7. Make a withdrawal");
-        System.out.println("8. Open a new account");
-        System.out.println("9. Close an account");
-        System.out.println("10. Merge accounts");
-        System.out.println("11. Freeze or unfreeze an account");
-        System.out.println("12. Exit the app");
+        System.out.println("3. Transfer to another account");
+        System.out.println("4. Check account balance");
+        System.out.println("5. Make a withdrawal");
+        System.out.println("6. Open a new account");
+        System.out.println("7. Close an account");
+        System.out.println("8. Admin");
+        System.out.println("9. Merge accounts");
+        System.out.println("10. Freeze or unfreeze an account");
+        System.out.println("11. Exit the app");
     }
 
     public int getUserSelection(int maxSelection) {
@@ -102,21 +101,14 @@ public class MainMenu {
         switch (selection) {
             case 1 -> performDeposit();
             case 2 -> viewTransactionHistory();
-            case 3 -> performCollectFee();
-            case 4 -> performTransfer();
-            case 5 -> displayBalance();
-            case 6 -> performAddInterest();
-            case 7 -> performWithdraw();
-            case 8 -> openNewAccount();
-            case 9 -> closeExistingAccount();
-
-            case 10 -> System.out.println(
-                "Merge accounts is not available yet."
-            );
-
-            case 11 -> performFreezeAccount();
-
-            case 12 -> System.out.println(
+            case 3 -> performTransfer();
+            case 4 -> displayBalance();
+            case 5 -> performWithdraw();
+            case 6 -> openNewAccount();
+            case 7 -> closeExistingAccount();
+            case 8 -> performAdminLogin();
+            case 10 -> performFreezeAccount();
+            case 11 -> System.out.println(
                 "Thank you for using the 237 Bank App!"
             );
 
