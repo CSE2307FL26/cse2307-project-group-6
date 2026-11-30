@@ -174,14 +174,12 @@ public class BankAccount {
     }
 
     private void validateNotFrozen() {
-    if (frozen) {
+        if (frozen) {
         throw new IllegalStateException(
-            "Transaction declined. This account is temporarily frozen "
-            + "pending a security review. "
-            + "To resolve the issue and restore account access, "
-            + "please contact customer support at xxx-xxx-xxxx."
+            "Transaction declined."
+            + " " + FROZEN_ACCOUNT_REASON
         );
-    }
+        }
     }
 
     private void recordTransaction(
