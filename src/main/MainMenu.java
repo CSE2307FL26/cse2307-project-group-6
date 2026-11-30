@@ -7,11 +7,16 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final int EXIT_SELECTION = 12;
+    private static final String ADMIN_PASSWORD = "ab12";
+    private static final int ADMIN_BACK_SELECTION = 3;
 
     private final Bank bank;
     private final Scanner keyboardInput;
 
     public MainMenu() {
+        customer = new Customer();
+        userAccount = customer.getAccount(0);
+        otherAccount = new BankAccount();
         keyboardInput = new Scanner(System.in);
         bank = new Bank(readSsn());
     }
@@ -117,6 +122,43 @@ public class MainMenu {
 
             default -> System.out.println("Invalid selection.");
         }
+    }
+
+    public void performAdminLogin() {
+        System.out.print("Enter admin password (ab12): ");
+        String password = keyboardInput.nextLine().trim();
+
+        if (ADMIN_PASSWORD.equals(password)) {
+            System.out.println("Admin access granted.");
+            runAdminMenu();
+        } else {
+            System.out.println("Incorrect password.");
+        }
+    }
+
+    public void displayAdminOptions() {
+        System.out.println("\nAdministrator tasks");
+        System.out.println("1. Collect a fee");
+        System.out.println("2. Add interest payment");
+        System.out.println("3. Back to main menu");
+    }
+
+    public void processAdminInput(int selection) {
+        switch (selection) {
+            case 1 -> performCollectFee();
+            case 2 -> performAddInterest();
+            case 3 -> System.out.println("Returning to main menu.");
+            default -> System.out.println("Invalid selection.");
+        }
+    }
+
+    private void runAdminMenu() {
+        int selection;
+        do {
+            displayAdminOptions();
+            selection = readSelection(ADMIN_BACK_SELECTION, "Please make a selection: ");
+            processAdminInput(selection);
+        } while (selection != ADMIN_BACK_SELECTION);
     }
 
     public void performDeposit() {

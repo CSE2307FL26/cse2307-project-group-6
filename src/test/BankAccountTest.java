@@ -4,6 +4,8 @@ package test;
 import main.Bank;
 import main.BankAccount;
 import main.BankAccount.Transaction;
+import main.Customer;
+import main.MainMenu;
 import main.BankAccount.TransactionType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,6 +16,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.PrintStream;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -61,6 +67,96 @@ public class BankAccountTest {
     }
 
     @Test
+    public void wrongPasswordDoesNotShowAdminTasks() {
+        InputStream originalIn = System.in;
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setIn(new ByteArrayInputStream("wrong\n".getBytes()));
+        System.setOut(new PrintStream(output));
+
+        MainMenu menu = new MainMenu();
+        menu.performAdminLogin();
+
+        System.setIn(originalIn);
+        System.setOut(originalOut);
+        String text = output.toString();
+        assertTrue(text.contains("Incorrect password."));
+        assertFalse(text.contains("Collect a fee"));
+        assertFalse(text.contains("Add interest payment"));
+    }
+
+    @Test
+    public void selectingAdminFromMainMenuOpensAdminMenu() {
+        InputStream originalIn = System.in;
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setIn(new ByteArrayInputStream("ab12\n3\n".getBytes()));
+        System.setOut(new PrintStream(output));
+
+        MainMenu menu = new MainMenu();
+        menu.processInput(8);
+
+        System.setIn(originalIn);
+        System.setOut(originalOut);
+        String text = output.toString();
+        assertTrue(text.contains("1. Collect a fee"));
+        assertTrue(text.contains("Returning to main menu."));
+    }
+
+    @Test
+    public void collectFeeFromAdminMenu() {
+        InputStream originalIn = System.in;
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setIn(new ByteArrayInputStream("100\nab12\n1\n5\n3\n".getBytes()));
+        System.setOut(new PrintStream(output));
+
+        MainMenu menu = new MainMenu();
+        menu.performDeposit();
+        menu.performAdminLogin();
+
+        System.setIn(originalIn);
+        System.setOut(originalOut);
+        assertTrue(output.toString().contains("Current account balance: $95.00"));
+    }
+
+    @Test
+    public void addInterestFromAdminMenu() {
+        InputStream originalIn = System.in;
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setIn(new ByteArrayInputStream("100\nab12\n2\n10\n3\n".getBytes()));
+        System.setOut(new PrintStream(output));
+
+        MainMenu menu = new MainMenu();
+        menu.performDeposit();
+        menu.performAdminLogin();
+
+        System.setIn(originalIn);
+        System.setOut(originalOut);
+        assertTrue(output.toString().contains("Current account balance: $110.00"));
+    }
+
+    @Test
+    public void invalidAdminSelectionAsksAgain() {
+        InputStream originalIn = System.in;
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setIn(new ByteArrayInputStream("ab12\n9\n3\n".getBytes()));
+        System.setOut(new PrintStream(output));
+
+        MainMenu menu = new MainMenu();
+        menu.performAdminLogin();
+
+        System.setIn(originalIn);
+        System.setOut(originalOut);
+        assertTrue(output.toString().contains("Invalid selection. Please try again."));
+    }
+
+    @Test
+    public void testNewCustomerHasOneAccount() {
+        Customer customer = new Customer();
+        assertEquals(1, customer.getNumberOfAccounts());
     public void interestIsRecordedInHistory() {
         BankAccount account = new BankAccount();
         account.deposit(1000);
@@ -486,8 +582,7 @@ public class BankAccountTest {
         BankAccount account = new BankAccount();
         account.deposit(1000);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.addInterest(-5));
+        assertThrows(IllegalArgumentException.class, () -> account.addInterest(-5));
         assertEquals(1000, account.getBalance(), 0.01);
     }
 
@@ -496,11 +591,9 @@ public class BankAccountTest {
         BankAccount account = new BankAccount();
         account.deposit(1000);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.addInterest(Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> account.addInterest(Double.NaN));
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.addInterest(Double.POSITIVE_INFINITY));
+        assertThrows(IllegalArgumentException.class, () -> account.addInterest(Double.POSITIVE_INFINITY));
 
         assertEquals(1000, account.getBalance(), 0.01);
     }
@@ -510,8 +603,7 @@ public class BankAccountTest {
         BankAccount account = new BankAccount();
         account.deposit(Double.MAX_VALUE);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> account.addInterest(100));
+        assertThrows(IllegalArgumentException.class, () -> account.addInterest(100));
 
         assertEquals(Double.MAX_VALUE, account.getBalance(), 0.0);
     }
