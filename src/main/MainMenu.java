@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int ADMIN_SELECTION = 10;
+    private static final int ADMIN_SELECTION = 8;
     private static final int EXIT_SELECTION = 11;
     private static final String ADMIN_PASSWORD = "ab12";
 
@@ -107,6 +107,7 @@ public class MainMenu {
             case 6 -> openNewAccount();
             case 7 -> closeExistingAccount();
             case 8 -> performAdminLogin();
+            case 9 -> mergeTwoAccounts();
             case 10 -> performFreezeAccount();
             case 11 -> System.out.println(
                 "Thank you for using the 237 Bank App!"
@@ -283,6 +284,36 @@ public class MainMenu {
             printBalance(account);
         } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Interest payment", exception);
+        }
+    }
+
+    public void mergeTwoAccounts() {
+        int accountCount = customer.getNumberOfAccounts();
+
+        if (accountCount < 2) {
+            System.out.println("You need at least two accounts to merge.");
+            return;
+        }
+
+        displayAccounts();
+        int sourceIndex = readSelection(accountCount,
+                "Select the account to merge FROM (it will be closed): ") - 1;
+        int targetIndex = readSelection(accountCount,
+                "Select the account to merge INTO: ") - 1;
+
+        BankAccount source = customer.getAccount(sourceIndex);
+        BankAccount target = customer.getAccount(targetIndex);
+
+        try {
+            customer.mergeAccounts(source.getAccountNumber(), target.getAccountNumber());
+            if (userAccount == source) {
+                userAccount = target;
+            }
+            System.out.printf("Merged account #%s into #%s. New balance: $%.2f%n",
+                    source.getAccountNumber(), target.getAccountNumber(),
+                    target.getBalance());
+        } catch (IllegalArgumentException exception) {
+            printFailure("Merge", exception);
         }
     }
 

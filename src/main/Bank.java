@@ -30,12 +30,25 @@ public class Bank {
         this.accounts.add(newAccount);
         return newAccount;
     }
+    
+    public BankAccount mergeAccounts(String sourceAccountNumber, String targetAccountNumber) {
+        BankAccount source = getAccountByNumber(sourceAccountNumber);
+        BankAccount target = getAccountByNumber(targetAccountNumber);
 
-    public BankAccount getAccount(int index) {
-        if (index < 0 || index >= accounts.size()) {
-            throw new IllegalArgumentException(
-                "Account does not exist."
-            );
+        if (source == target) {
+            throw new IllegalArgumentException("Cannot merge an account into itself.");
+        }
+
+        if (source.getBalance() > 0) {
+            source.transfer(target, source.getBalance());
+        }
+
+        accounts.remove(source);
+        return target;
+    }
+    public BankAccount getAccount(int accountIndex) {
+        if (accountIndex < 0 || accountIndex >= accounts.size()) {
+            throw new IllegalArgumentException("Account does not exist.");
         }
 
         return accounts.get(index);
