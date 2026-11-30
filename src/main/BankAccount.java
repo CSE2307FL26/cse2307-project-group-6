@@ -18,6 +18,7 @@ public class BankAccount {
     private double balance;
     private boolean frozen;
     private List<Transaction> transactionHistory;
+    private static final double OVERDRAFT_FEE = 10.00;
 
     public BankAccount() {
         this.accountNumber = generateAccountNumber();
@@ -102,10 +103,21 @@ public class BankAccount {
     public void withdraw(double amount) {
         validateNotFrozen();
         validatePositiveAmount(amount);
-        validateSufficientFunds(amount);
 
-        balance -= amount;
-        recordTransaction(TransactionType.WITHDRAWAL, amount);
+        boolean overdraft = amount > balance;
+        double newBalance = balance - amount;
+
+        if (overdraft) {
+            newBalance -= OVERDRAFT_FEE;
+        }
+
+        if (!Double.isFinite(newBalance)) {
+            throw new IllegalArgumentException(
+                "Withdrawal exceeds account limits."
+            );
+        }
+
+      balance = newBalance;
     }
 
     public void addInterest(double interestRate) {
