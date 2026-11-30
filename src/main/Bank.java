@@ -1,3 +1,4 @@
+
 package main;
 
 import java.util.ArrayList;
@@ -22,7 +23,10 @@ public class Bank {
     }
 
     public BankAccount openAccount() {
-        BankAccount newAccount = (ssn == null) ? new BankAccount() : new BankAccount(ssn);
+        BankAccount newAccount = (ssn == null)
+            ? new BankAccount()
+            : new BankAccount(ssn);
+
         this.accounts.add(newAccount);
         return newAccount;
     }
@@ -46,7 +50,8 @@ public class Bank {
         if (accountIndex < 0 || accountIndex >= accounts.size()) {
             throw new IllegalArgumentException("Account does not exist.");
         }
-        return accounts.get(accountIndex);
+
+        return accounts.get(index);
     }
 
     public BankAccount getAccountByNumber(String accountNumber) {
@@ -55,26 +60,45 @@ public class Bank {
                 return account;
             }
         }
-        throw new IllegalArgumentException("No account with number " + accountNumber + ".");
+
+        throw new IllegalArgumentException(
+            "No account with number " + accountNumber + "."
+        );
     }
 
     public double closeAccount(int index) {
-        if (index < 0 || index >= this.accounts.size()) {
-            throw new IllegalArgumentException("Account does not exist");
+        if (index < 0 || index >= accounts.size()) {
+            throw new IllegalArgumentException(
+                "Account does not exist."
+            );
         }
-        if (this.accounts.size() == 1) {
-            throw new IllegalStateException("Cannot close your only account");
+
+        if (accounts.size() == 1) {
+            throw new IllegalStateException(
+                "Cannot close your only account."
+            );
         }
-        BankAccount closedAccount = this.accounts.remove(index);
+
+        BankAccount account = accounts.get(index);
+
+        // Prevent closure of a frozen account.
+        if (account.isFrozen()) {
+            throw new IllegalStateException(
+                "Account closure declined. "
+                + BankAccount.FROZEN_ACCOUNT_REASON
+            );
+        }
+
+        BankAccount closedAccount = accounts.remove(index);
         return closedAccount.getBalance();
     }
 
     public List<BankAccount> getAccounts() {
-        return Collections.unmodifiableList(this.accounts);
+        return Collections.unmodifiableList(accounts);
     }
 
     public int getNumberOfAccounts() {
-        return this.accounts.size();
+        return accounts.size();
     }
 
     public String getSsn() {
@@ -82,6 +106,8 @@ public class Bank {
     }
 
     public String getMaskedSsn() {
-        return ssn == null ? "none on file" : BankAccount.maskSsn(ssn);
+        return ssn == null
+            ? "none on file"
+            : BankAccount.maskSsn(ssn);
     }
 }
