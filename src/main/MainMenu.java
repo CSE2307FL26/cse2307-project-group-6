@@ -122,7 +122,7 @@ public class MainMenu {
     }
 
     public void performAdminLogin() {
-        System.out.print("Enter admin password (abc123): ");
+        System.out.print("Enter admin password (ab123): ");
         String password = keyboardInput.nextLine().trim();
 
         if (bank.loginAdministrator(password)) {
