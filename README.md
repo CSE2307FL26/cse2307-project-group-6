@@ -1,160 +1,183 @@
 # 237 Bank App
+## CSE 2307: Programming Tools and Techniques
+### Iteration 2 Submission
 
-## Project Overview
+## 1. Project Overview
 
-The 237 Bank App is a Java command-line banking application. Users interact with a unified menu to perform banking operations, manage accounts, and view account information.
+The 237 Bank App is a Java command-line application that allows customers to manage bank accounts, perform transactions, and view their banking information. Administrators have access to a separate menu for collecting fees and applying interest payments.
 
-The application uses separate classes for banking operations, customer account management, and the user interface. JUnit tests verify the core functionality.
+The application uses three main classes:
 
-## 1. User Stories Completed in Iteration 1
+- `Bank.java`: Manages accounts, transfers, account merging, and administrator authorization.
+- `BankAccount.java`: Handles balances, transactions, fees, interest, and account restrictions.
+- `MainMenu.java`: Controls the command-line interface and user interaction.
 
-Our team implemented the following user stories:
+JUnit 5 tests verify the functionality in `Bank` and `BankAccount`.
 
-1. A customer should be able to deposit money into a bank account.
-2. A customer should be able to check their account balance.
-3. A customer should be able to view their transaction history.
-4. An administrator should be able to collect a fee from a customer's account.
-5. A customer should be able to transfer money between bank accounts.
-6. An administrator should be able to add an interest payment to an account.
-7. A customer should be able to withdraw money from an account.
-8. A customer should be able to open a new bank account.
-9. A customer should be able to close an existing bank account.
+## 2. Completed User Stories
 
-These features are integrated into a single command-line menu. The application includes input validation and error handling for invalid banking operations.
+### Features Carried Forward from Iteration 1
 
-## 2. User Stories Planned for Iteration 2
+- Deposit and withdraw money.
+- Check account balances and view transaction history.
+- Transfer money between accounts.
+- Open and close bank accounts.
+- Collect administrator fees and add interest payments.
 
-Our team is considering the following user stories for the next iteration:
+### Features Completed or Improved in Iteration 2
 
-1. A customer should be able to select which of their accounts to use for banking operations.
-2. A customer should be able to transfer money between their own accounts.
-3. A customer should be able to view a complete transaction history, including deposits, withdrawals, transfers, fees, and interest payments.
-4. A customer should be able to save and retrieve account information after restarting the application.
-5. An administrator should be able to view summaries of customer accounts.
-6. A customer should be able to log in to access their banking information.
+**Account Management**
+- Assign unique account numbers and associate accounts with customer SSNs.
+- Allow customers to select among multiple accounts when performing transactions.
+- Merge two accounts owned by the same customer, transferring the source account's balance and removing the source account.
+- Prevent invalid account closures and merges involving frozen or overdrawn accounts.
 
-These proposed features will be finalized and assigned to team members through our GitHub Kanban board.
+**Transactions and Overdrafts**
+- Support transfers between a customer's accounts and transfers to another registered account number.
+- Record deposits, withdrawals, transfers, fees, and interest payments in transaction history.
+- Apply a $10 overdraft fee for each withdrawal that overdraws an account.
+- Record overdraft fees separately from withdrawals.
 
-## 3. Known Issues and Limitations
+**Account Freezing**
+- Allow customers to freeze and unfreeze accounts.
+- Restrict deposits, withdrawals, transfers, fees, interest payments, closures, and merges on frozen accounts.
+- Allow customers to view balances and transaction history while an account is frozen.
 
-The implemented banking operations compile and run, and the application has been tested using JUnit and manual testing.
+**Administrator Functions**
+- Provide a separate administrator menu for fee collection and interest payments.
+- Require successful password authentication before performing administrator operations.
+- Correct the administrator authentication issue identified during user testing.
+- End administrator authorization when returning to the main menu.
 
-Current limitations include:
+**Code Organization**
+- Move banking functionality into `Bank.java` and `BankAccount.java`.
+- Keep `MainMenu.java` responsible for user input, menu navigation, and displaying results.
+- Consolidate unit tests into `BankTest.java` and `BankAccountTest.java`.
 
-- Transaction history currently records deposits only.
-- Transfers currently use a separate destination account rather than allowing customers to select an account from their account list.
-- Account information is stored in memory and does not persist between application sessions.
-- The application does not currently support user authentication.
-- The application uses `double` for monetary values rather than a decimal-based money representation.
+## 3. Proposed User Stories for Iteration 3
 
-These limitations do not prevent the core banking functionality from running.
+Our team is considering the following improvements for the next iteration:
 
-## 4. Project Structure
+1. **Data Persistence:** Save account information, balances, and transaction history between application sessions.
+2. **Customer Authentication:** Introduce a secure login system rather than relying solely on SSN entry.
+3. **Administrator Security:** Replace the hardcoded demonstration password with a more secure authentication system.
+4. **Account Recovery:** Implement a verified process for reviewing frozen accounts and restoring access.
+5. **Monetary Precision:** Replace `double` with `BigDecimal` or integer cents to improve financial calculation accuracy.
+6. **External Transfers:** Support transfers to other customer accounts stored across sessions.
+7. **Administrator Reporting:** Allow administrators to view account summaries and banking activity.
 
-```text
-cse2307-project-group-6/
-├── src/
-│   ├── main/
-│   │   ├── BankAccount.java
-│   │   ├── Customer.java
-│   │   └── MainMenu.java
-│   └── test/
-│       └── BankAccountTest.java
-├── test-lib/
-├── runApp.sh
-└── README.md
-```
+These stories will be reviewed and assigned through our GitHub Kanban board.
 
-### Main Classes
+## 4. Known Issues and Limitations
 
-- `BankAccount.java`: Handles deposits, withdrawals, transfers, interest payments, fees, account balances, and transaction history.
-- `Customer.java`: Manages opening, closing, and accessing customer accounts.
-- `MainMenu.java`: Provides the command-line interface and connects the banking features.
-- `BankAccountTest.java`: Contains JUnit tests for banking operations and customer account management.
+Following the administrator authentication fix, no remaining failures are known in the tested banking workflows.
 
-## 5. Requirements
+The application still has several limitations:
 
-To compile and run the application, you need:
+- **No persistence:** Account balances and transaction history reset when the application closes.
+- **Limited authentication:** Entering an SSN identifies a customer but does not verify ownership.
+- **Demonstration administrator password:** The password `ab123` is hardcoded for testing purposes.
+- **External transfers:** Transfers to another customer rely on a sample account created at startup.
+- **Account security:** Frozen accounts display a placeholder support number, `xxx-xxx-xxxx`. Customers currently have access to the unfreeze option without separate verification.
+- **Financial precision:** Monetary calculations use `double`, which introduces potential floating-point rounding errors.
+- **Account closure:** The application reports the remaining account balance as a payout but does not simulate a physical cash disbursement.
 
-- Java Development Kit (JDK)
-- A command-line terminal
-- Bash or Git Bash to execute `runApp.sh`
+These limitations are candidates for future improvements.
 
-## 6. How to Compile and Run
+## 5. Compilation and Execution
 
-### Option 1: Run Using the Script
+### Requirements
 
-From the root directory of the repository, execute:
+- Java Development Kit (JDK) 17 or newer.
+- Bash or Git Bash.
+- Terminal opened in the project's root directory.
+
+The application was successfully run using Java 22.0.1.
+
+### Recommended Method
+
+Execute the provided script:
 
 ```bash
 bash runApp.sh
 ```
 
-The script creates the output directory, compiles the Java source files, and launches the banking application.
+The script compiles the Java source files and launches the application.
 
-### Option 2: Compile and Run Manually
+### Manual Method
 
-Create the output directory:
+Alternatively, compile and run the application using:
 
 ```bash
 mkdir -p out
-```
-
-Compile the Java source files:
-
-```bash
 javac -d out src/main/*.java
-```
-
-Launch the application:
-
-```bash
 java -cp out main.MainMenu
 ```
 
-The application displays a menu containing the implemented banking operations.
+### Application Instructions
 
-## 7. How to Run Tests
+Enter a valid demonstration SSN, such as `123-45-6789`, to access the main banking menu.
 
-The project uses JUnit to test banking operations and customer account management.
+The menu provides options for deposits, withdrawals, transfers, account management, balance inquiries, transaction history, and administrator functions.
 
-Compile the application and test files:
+To access administrator functions:
 
-```bash
-javac -cp "test-lib/*" -d out src/main/*.java src/test/*.java
-```
+1. Select option `8` from the main menu.
+2. Enter the demonstration password `ab123`.
+3. Select fee collection or interest payment.
+4. Select option `3` to return to the main menu.
 
-Run the JUnit test suite:
+## 6. Testing and Validation
 
-```bash
-java -jar test-lib/junit-platform-console-standalone-1.13.0-M3.jar execute --class-path out --scan-class-path
-```
+The team used JUnit 5 and manual user testing to validate the banking application.
 
-The test suite covers:
+**Automated Testing**
+- `BankTest.java`: 56 tests.
+- `BankAccountTest.java`: 67 tests.
+- Total: 123 tests.
 
-- Valid and invalid deposits
-- Account balance calculations
-- Transfers between accounts
-- Insufficient funds
-- Transaction history
-- Interest payments
-- Fee collection
-- Withdrawals
-- Opening and closing accounts
-- Invalid account operations
+All 123 tests passed after correcting the administrator authentication issue.
 
-During Iteration 1 integration testing, all 39 JUnit tests passed.
+**Manual Testing**
+
+The team tested deposits, withdrawals, transfers, account creation, transaction history, account freezing, and administrator operations.
+
+User testing identified an issue where the administrator menu appeared after login, but fee collection and interest payments failed. The issue was resolved by ensuring `MainMenu.java` calls `Bank.loginAdministrator()` and maintains the administrator session until the user exits the administrator menu.
+
+## 7. Addressing Previous Instructor Feedback
+
+Iteration 2 incorporated feedback received after Iteration 1:
+
+- **Separation of responsibilities:** `Bank` manages accounts, `BankAccount` manages transactions, and `MainMenu` controls user interaction.
+- **Complete transaction history:** All supported transaction types are recorded rather than deposits alone.
+- **Multiple account selection:** Customers select the relevant account for banking operations.
+- **Account management testing:** Tests cover opening, closing, retrieving, and merging accounts.
+- **Test organization:** Unit tests correspond directly to the classes implementing banking functionality.
 
 ## 8. Development Workflow
 
-Our team used GitHub branches, pull requests, and a Kanban board to coordinate development.
+The team used GitHub feature branches, pull requests, and a Kanban board to coordinate development.
 
-Each team member implemented assigned user stories in separate feature branches. Team members reviewed contributions through pull requests before merging changes into `development`.
+Team members developed features on separate branches and reviewed changes before integration into the `development` branch. The `main` branch serves as the completed-iteration submission branch.
 
-After integrating the features, we tested the unified application to identify and resolve issues.
+The administrator authentication fix was completed on a separate branch following user testing.
 
-The `development` branch serves as the integration branch. The completed iteration is deployed by merging `development` into `main`.
+## 9. Project Structure
 
-## 9. Future Improvements
+```text
+src/
+├── main/
+│   ├── Bank.java
+│   ├── BankAccount.java
+│   └── MainMenu.java
+└── test/
+    ├── BankTest.java
+    └── BankAccountTest.java
 
-Future iterations will focus on improving account management, transaction tracking, and data persistence while maintaining readable, modular code and automated tests.
+test-lib/
+    junit-platform-console-standalone-1.13.0-M3.jar
+
+runApp.sh
+README.md
+README.txt
+```
