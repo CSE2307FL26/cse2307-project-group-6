@@ -6,6 +6,9 @@ The 237 Bank App is a Java command-line banking application. Users interact with
 
 The application uses separate classes for banking operations, customer account management, and the user interface. JUnit tests verify the core functionality.
 
+
+# Iteration 1
+
 ## 1. User Stories Completed in Iteration 1
 
 Our team implemented the following user stories:
@@ -158,3 +161,67 @@ The `development` branch serves as the integration branch. The completed iterati
 ## 9. Future Improvements
 
 Future iterations will focus on improving account management, transaction tracking, and data persistence while maintaining readable, modular code and automated tests.
+
+
+# ITERATION 2
+
+## COMPLETED USER STORIES THIS ITERATION
+
+- Deposit and withdraw money, check account balances, and view transaction history.
+- Open and close accounts with unique account numbers and customer SSNs.
+- Choose an account when a customer has multiple accounts.
+- Transfer money between a customer's accounts and to another registered account number.
+- Merge two accounts owned by the same customer, while preventing invalid merges.
+- Apply a $10 fee to each withdrawal that overdraws an account.
+- Freeze and unfreeze accounts. Frozen accounts reject transactions and cannot be closed or merged.
+- Allow administrators to log in, collect account fees, and add interest payments.
+- Record deposits, withdrawals, transfers, fees, and interest as typed transactions.
+- Separate banking operations into Bank.java and BankAccount.java while keeping MainMenu.java responsible for the command-line interface.
+- Fix administrator authentication so logging in with the demonstration password enables fee collection and interest payments.
+
+## PROPOSED USER STORIES FOR THE NEXT ITERATION
+
+- Save accounts and transaction history so information remains available after restarting the app.
+- Add customer authentication rather than identifying a customer by SSN entry alone.
+- Replace the demonstration administrator password with more secure authentication.
+- Add a verified process for resolving frozen accounts and restoring access.
+- Store money as integer cents or a decimal type to avoid floating-point rounding issues.
+- Support transfers to accounts belonging to customers saved across sessions.
+
+## IMPLEMENTED FEATURES THAT DO NOT CURRENTLY WORK / KNOWN LIMITATIONS
+
+- No currently known broken features from the tested command-line workflows after the administrator login fix.
+- Accounts and transaction history are stored only in memory and reset when the app closes.
+- Entering an SSN identifies a customer for the demo but does not authenticate ownership.
+- The administrator password (abc123) is a demonstration credential, not production security.
+- Transfers to another customer rely on a sample recipient account created at startup.
+- The security review process and support phone number for frozen accounts are placeholders. The menu currently allows customers to unfreeze their own accounts.
+- Money amounts use double rather than an exact decimal or integer-cents representation.
+
+## HOW TO COMPILE AND RUN
+
+Requirements: Java Development Kit (JDK) 17 or newer and Bash.
+
+From the repository root, run:
+
+    bash runApp.sh
+
+runApp.sh compiles all Java source files in src/main and starts main.MainMenu.
+
+The script should have LF line endings when executed in Bash.
+
+To compile and launch manually from the repository root:
+
+    mkdir -p out
+    javac -d out src/main/*.java
+    java -cp out main.MainMenu
+
+For a sample session, enter SSN 123-45-6789. Select menu option 8 for the administrator menu and use demonstration password abc123.
+
+## PROJECT STRUCTURE
+
+- src/main/Bank.java: account management, transfers, merging, administrator login and authorized operations.
+- src/main/BankAccount.java: balances, deposits, withdrawals, fees, interest, freezing and transaction history.
+- src/main/MainMenu.java: menu display, user input and command-line output.
+- src/test/BankTest.java: tests for Bank functionality.
+- src/test/BankAccountTest.java: tests for BankAccount functionality.
