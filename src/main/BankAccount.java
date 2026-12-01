@@ -11,7 +11,7 @@ public class BankAccount {
     public static final String FROZEN_ACCOUNT_REASON =
         "This account is temporarily frozen pending a security review. "
         + "To resolve the issue and restore account access, "
-        + "please contact customer support at 123-456-7890.";
+        + "please contact customer support at xxx-xxx-xxxx.";
 
     private final String accountNumber;
     private final String ssn;
@@ -117,12 +117,25 @@ public class BankAccount {
             );
         }
 
-      balance = newBalance;
+        // Show the withdrawal and any resulting overdraft fee separately.
+        balance -= amount;
+        recordTransaction(TransactionType.WITHDRAWAL, amount);
+
+        if (overdraft) {
+            balance -= OVERDRAFT_FEE;
+            recordTransaction(TransactionType.FEE, OVERDRAFT_FEE);
+        }
     }
 
     public void addInterest(double interestRate) {
         validateNotFrozen();
         validateInterestRate(interestRate);
+
+        if (balance < 0) {
+            throw new IllegalStateException(
+                "Cannot pay interest to an overdrawn account. Resolve the overdraft first."
+            );
+        }
 
         double interestPayment = balance * (interestRate / 100);
 
@@ -187,10 +200,9 @@ public class BankAccount {
 
     private void validateNotFrozen() {
         if (frozen) {
-        throw new IllegalStateException(
-            "Transaction declined."
-            + " " + FROZEN_ACCOUNT_REASON
-        );
+            throw new IllegalStateException(
+                "Transaction declined. " + FROZEN_ACCOUNT_REASON
+            );
         }
     }
 

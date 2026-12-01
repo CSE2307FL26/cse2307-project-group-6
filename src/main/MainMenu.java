@@ -7,22 +7,23 @@ import java.util.Scanner;
 public class MainMenu {
 
     private static final String SAMPLE_CUSTOMER_SSN = "234-56-7890";
-    private static final int ADMIN_SELECTION = 8;
     private static final int EXIT_SELECTION = 11;
-    private static final String ADMIN_PASSWORD = "ab12";
+    private static final int ADMIN_BACK_SELECTION = 3;
 
     private final Bank bank;
     private final Scanner keyboardInput;
 
     public MainMenu() {
-        customer = new Customer();
-        userAccount = customer.getAccount(0);
-        otherAccount = new BankAccount();
         keyboardInput = new Scanner(System.in);
         bank = new Bank(readSsn());
-        BankAccount sampleAccount = bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
-        System.out.printf("(Sample customer account for testing transfers: #%s)%n",
-                sampleAccount.getAccountNumber());
+
+        BankAccount sampleAccount =
+            bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
+
+        System.out.printf(
+            "(Sample customer account for testing transfers: #%s)%n",
+            sampleAccount.getAccountNumber()
+        );
     }
 
     private String readSsn() {
@@ -116,18 +117,22 @@ public class MainMenu {
             case 11 -> System.out.println(
                 "Thank you for using the 237 Bank App!"
             );
-
             default -> System.out.println("Invalid selection.");
         }
     }
 
     public void performAdminLogin() {
-        System.out.print("Enter admin password (ab12): ");
+        System.out.print("Enter admin password (abc123): ");
         String password = keyboardInput.nextLine().trim();
 
-        if (ADMIN_PASSWORD.equals(password)) {
+        if (bank.loginAdministrator(password)) {
             System.out.println("Admin access granted.");
-            runAdminMenu();
+
+            try {
+                runAdminMenu();
+            } finally {
+                bank.logoutAdministrator();
+            }
         } else {
             System.out.println("Incorrect password.");
         }
@@ -151,9 +156,15 @@ public class MainMenu {
 
     private void runAdminMenu() {
         int selection;
+
         do {
             displayAdminOptions();
-            selection = readSelection(ADMIN_BACK_SELECTION, "Please make a selection: ");
+
+            selection = readSelection(
+                ADMIN_BACK_SELECTION,
+                "Please make a selection: "
+            );
+
             processAdminInput(selection);
         } while (selection != ADMIN_BACK_SELECTION);
     }
@@ -204,7 +215,11 @@ public class MainMenu {
         System.out.println("Where would you like to transfer to?");
         System.out.println("1. Another one of your accounts");
         System.out.println("2. Someone else's account");
-        int choice = readSelection(2, "Please make a selection: ");
+
+        int choice = readSelection(
+            2,
+            "Please make a selection: "
+        );
 
         if (choice == 1) {
             transferBetweenOwnAccounts();
@@ -229,13 +244,6 @@ public class MainMenu {
             "Which account would you like to transfer to?"
         );
 
-        if (source == destination) {
-            System.out.println(
-                "Transfer failed: cannot transfer to the same account."
-            );
-            return;
-        }
-
         Double amount = readNumber(
             "How much would you like to transfer: "
         );
@@ -245,7 +253,12 @@ public class MainMenu {
         }
 
         try {
-            source.transfer(destination, amount);
+            bank.transferBetweenOwnAccounts(
+                source,
+                destination,
+                amount
+            );
+
             System.out.println("Transfer complete.");
         } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Transfer", exception);
@@ -263,19 +276,36 @@ public class MainMenu {
     }
 
     private void transferToSomeoneElse() {
-        BankAccount source = selectAccount("Which account would you like to transfer from?");
+        BankAccount source = selectAccount(
+            "Which account would you like to transfer from?"
+        );
+
         System.out.print("Enter the recipient's account number: ");
         String destinationNumber = keyboardInput.nextLine().trim();
 
-        Double amount = readNumber("How much would you like to transfer: ");
-        if (amount == null) return;
+        Double amount = readNumber(
+            "How much would you like to transfer: "
+        );
+
+        if (amount == null) {
+            return;
+        }
 
         try {
-            bank.transferToAccountNumber(source, destinationNumber, amount);
-            System.out.printf("Transfer to account #%s complete.%n", destinationNumber);
-        } catch (IllegalArgumentException exception) {
+            bank.transferToAccountNumber(
+                source,
+                destinationNumber,
+                amount
+            );
+
+            System.out.printf(
+                "Transfer to account #%s complete.%n",
+                destinationNumber
+            );
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Transfer", exception);
         }
+
         printBalance(source);
     }
 
@@ -293,7 +323,7 @@ public class MainMenu {
         }
 
         try {
-            account.collectFee(amount);
+            bank.collectFee(account, amount);
             printBalance(account);
         } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Fee collection", exception);
@@ -314,7 +344,7 @@ public class MainMenu {
         }
 
         try {
-            account.addInterest(interestRate);
+            bank.addInterest(account, interestRate);
             printBalance(account);
         } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Interest payment", exception);
@@ -322,31 +352,43 @@ public class MainMenu {
     }
 
     public void mergeTwoAccounts() {
-        int accountCount = customer.getNumberOfAccounts();
+        int accountCount = bank.getNumberOfAccounts();
 
         if (accountCount < 2) {
-            System.out.println("You need at least two accounts to merge.");
+            System.out.println(
+                "You need at least two accounts to merge."
+            );
             return;
         }
 
         displayAccounts();
-        int sourceIndex = readSelection(accountCount,
-                "Select the account to merge FROM (it will be closed): ") - 1;
-        int targetIndex = readSelection(accountCount,
-                "Select the account to merge INTO: ") - 1;
 
-        BankAccount source = customer.getAccount(sourceIndex);
-        BankAccount target = customer.getAccount(targetIndex);
+        int sourceIndex = readSelection(
+            accountCount,
+            "Select the account to merge FROM (it will be closed): "
+        ) - 1;
+
+        int targetIndex = readSelection(
+            accountCount,
+            "Select the account to merge INTO: "
+        ) - 1;
+
+        BankAccount source = bank.getAccount(sourceIndex);
+        BankAccount target = bank.getAccount(targetIndex);
 
         try {
-            customer.mergeAccounts(source.getAccountNumber(), target.getAccountNumber());
-            if (userAccount == source) {
-                userAccount = target;
-            }
-            System.out.printf("Merged account #%s into #%s. New balance: $%.2f%n",
-                    source.getAccountNumber(), target.getAccountNumber(),
-                    target.getBalance());
-        } catch (IllegalArgumentException exception) {
+            bank.mergeAccounts(
+                source.getAccountNumber(),
+                target.getAccountNumber()
+            );
+
+            System.out.printf(
+                "Merged account #%s into #%s. New balance: $%.2f%n",
+                source.getAccountNumber(),
+                target.getAccountNumber(),
+                target.getBalance()
+            );
+        } catch (IllegalArgumentException | IllegalStateException exception) {
             printFailure("Merge", exception);
         }
     }
@@ -381,6 +423,7 @@ public class MainMenu {
         }
 
         System.out.println("Transaction history:");
+
         System.out.printf(
             "%-14s %12s %14s%n",
             "Type",
@@ -444,39 +487,39 @@ public class MainMenu {
         closeSelectedAccount(accountNumber - 1);
     }
 
-    // Freeze and unfreeze account functionality.
-
     public void performFreezeAccount() {
         BankAccount account = selectAccount(
             "Which account would you like to freeze or unfreeze?"
         );
 
-        if (account.isFrozen()) {
-            account.unfreeze();
+        try {
+            boolean frozen = bank.toggleAccountFreeze(account);
 
-            System.out.printf(
-                "Account #%s has been unfrozen successfully.%n",
-                account.getAccountNumber()
-            );
+            if (frozen) {
+                System.out.printf(
+                    "Account #%s has been frozen.%n",
+                    account.getAccountNumber()
+                );
 
-            System.out.println(
-                "All account transactions have been restored."
-            );
-        } else {
-            account.freeze();
+                System.out.println(
+                    "All transactions on this account are now restricted."
+                );
 
-            System.out.printf(
-                "Account #%s has been frozen.%n",
-                account.getAccountNumber()
-            );
+                System.out.println(
+                    BankAccount.FROZEN_ACCOUNT_REASON
+                );
+            } else {
+                System.out.printf(
+                    "Account #%s has been unfrozen successfully.%n",
+                    account.getAccountNumber()
+                );
 
-            System.out.println(
-                "All transactions on this account are now restricted."
-            );
-
-            System.out.println(
-                BankAccount.FROZEN_ACCOUNT_REASON
-            );
+                System.out.println(
+                    "All account transactions have been restored."
+                );
+            }
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            printFailure("Account freeze", exception);
         }
     }
 
