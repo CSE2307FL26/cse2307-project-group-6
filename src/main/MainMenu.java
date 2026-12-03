@@ -3,11 +3,16 @@ package main;
 
 import java.util.List;
 import java.util.Scanner;
+import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.Locale;
+
 
 public class MainMenu {
 
     private static final String SAMPLE_CUSTOMER_SSN = "234-56-7890";
-    private static final int EXIT_SELECTION = 11;
+    private static final int EXIT_SELECTION = 12;
     private static final int ADMIN_BACK_SELECTION = 3;
 
     private final Bank bank;
@@ -51,7 +56,8 @@ public class MainMenu {
         System.out.println("8. Admin");
         System.out.println("9. Merge accounts");
         System.out.println("10. Freeze or unfreeze an account");
-        System.out.println("11. Exit the app");
+        System.out.println("11. Export transaction history to CSV");
+        System.out.println("12. Exit the app");
     }
 
     public int getUserSelection(int maxSelection) {
@@ -114,7 +120,8 @@ public class MainMenu {
             case 8 -> performAdminLogin();
             case 9 -> mergeTwoAccounts();
             case 10 -> performFreezeAccount();
-            case 11 -> System.out.println(
+            case 11 -> exportTransactionHistory();
+            case 12 -> System.out.println(
                 "Thank you for using the 237 Bank App!"
             );
             default -> System.out.println("Invalid selection.");
@@ -451,6 +458,33 @@ public class MainMenu {
             );
         }
     }
+
+    public void exportTransactionHistory() {
+        BankAccount account = selectAccount("Which account's transaction history would you like to export?");
+
+        String defaultFilename ="transactions_" + account.getAccountNumber() + ".csv";
+
+        System.out.printf("Enter a CSV file path (press Enter for %s): ",defaultFilename);
+
+        String filename = keyboardInput.nextLine().trim();
+
+        if (filename.isEmpty()) {
+            filename = defaultFilename;
+            } 
+        else if (!filename.toLowerCase(Locale.ROOT).endsWith(".csv")) {
+            filename += ".csv";
+            }  
+
+        try {
+            Path filePath = Path.of(filename);
+            TransactionCSVExporter.export(account, filePath);
+            System.out.println("Transaction history exported to: "+ filePath.toAbsolutePath());
+        } 
+        catch (IOException | InvalidPathException exception) {
+            printFailure("CSV export", exception);
+        }
+    }
+
 
     public void openNewAccount() {
         BankAccount newAccount = bank.openAccount();
