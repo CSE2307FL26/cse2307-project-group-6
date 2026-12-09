@@ -59,6 +59,24 @@ public class BankAccount {
         recordTransaction(TransactionType.DEPOSIT, amount);
     }
 
+    private final List<String> beneficiarySsns = new ArrayList<>();
+
+    public void addBeneficiary(String beneficiarySsn) {
+        AccountValidation.requireActive(this);
+        String normalized = normalizeSsn(beneficiarySsn);
+        if (normalized.equals(ssn)) {
+            throw new IllegalArgumentException("Account owner cannot be their own beneficiary.");
+        }
+        if (beneficiarySsns.contains(normalized)) {
+            throw new IllegalArgumentException("That person is already a beneficiary.");
+        }
+        beneficiarySsns.add(normalized);
+    }
+
+    public List<String> getBeneficiarySsns() {
+        return new ArrayList<>(beneficiarySsns);
+    }
+
     public void withdraw(double amount) {
         AccountValidation.requireActive(this);
         AccountValidation.requirePositiveAmount(amount);
