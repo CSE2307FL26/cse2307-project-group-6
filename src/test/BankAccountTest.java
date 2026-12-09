@@ -106,6 +106,22 @@ public class BankAccountTest {
     }
 
     @Test
+    void isLowBalance_returnsTrueWhenBalanceIsBelowThreshold() {
+        BankAccount account = new BankAccount("123-45-6789");
+        account.deposit(999.99);
+
+        assertTrue(account.isLowBalance());
+    }
+
+    @Test
+    void isLowBalance_returnsFalseWhenBalanceMeetsOrExceedsThreshold() {
+        BankAccount account = new BankAccount("123-45-6789");
+        account.deposit(1000.00);
+
+        assertFalse(account.isLowBalance());
+    }
+
+    @Test
     public void historyKeepsTransactionsInOrder() {
         BankAccount account = new BankAccount();
         BankAccount other = new BankAccount();
@@ -242,8 +258,7 @@ public class BankAccountTest {
         account2.deposit(50);
         account1.transfer(account2, 30);
 
-        double totalBalance =
-            account1.getBalance() + account2.getBalance();
+        double totalBalance = account1.getBalance() + account2.getBalance();
 
         assertEquals(150, totalBalance, 0.0001);
     }
@@ -561,8 +576,7 @@ public class BankAccountTest {
     public void testAccountNumberIsEightDigits() {
         BankAccount account = new BankAccount(TEST_SSN);
         assertTrue(
-            account.getAccountNumber().matches("\\d{8}")
-        );
+                account.getAccountNumber().matches("\\d{8}"));
     }
 
     @Test
@@ -571,9 +585,8 @@ public class BankAccountTest {
         BankAccount second = new BankAccount(TEST_SSN);
 
         assertNotEquals(
-            first.getAccountNumber(),
-            second.getAccountNumber()
-        );
+                first.getAccountNumber(),
+                second.getAccountNumber());
     }
 
     @Test
@@ -597,16 +610,14 @@ public class BankAccountTest {
         assertEquals(3, history.size());
 
         assertEquals(
-            TransactionType.WITHDRAWAL,
-            history.get(1).getType()
-        );
+                TransactionType.WITHDRAWAL,
+                history.get(1).getType());
         assertEquals(-20,
                 history.get(1).getBalanceAfter(), 0.01);
 
         assertEquals(
-            TransactionType.FEE,
-            history.get(2).getType()
-        );
+                TransactionType.FEE,
+                history.get(2).getType());
         assertEquals(10,
                 history.get(2).getAmount(), 0.01);
         assertEquals(-30,
@@ -668,9 +679,8 @@ public class BankAccountTest {
         account.freeze();
 
         IllegalStateException error = assertThrows(
-            IllegalStateException.class,
-            () -> account.deposit(10)
-        );
+                IllegalStateException.class,
+                () -> account.deposit(10));
 
         assertTrue(error.getMessage().contains("security review"));
         assertThrows(IllegalStateException.class,

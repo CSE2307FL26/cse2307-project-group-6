@@ -7,6 +7,7 @@ public class MainMenu {
     private static final String SAMPLE_CUSTOMER_SSN = "234-56-7890";
     private static final int EXIT_SELECTION = 13;
 
+    private final Bank bank;
     private final MenuIO ui;
     private final AccountMenuActions accounts;
     private final TransferMenuActions transfers;
@@ -14,19 +15,26 @@ public class MainMenu {
 
     public MainMenu() {
         Scanner scanner = new Scanner(System.in);
-        Bank bank = new Bank(MenuIO.readSsn(scanner));
+        this.bank = new Bank(MenuIO.readSsn(scanner));
         ui = new MenuIO(bank, scanner);
         accounts = new AccountMenuActions(bank, ui);
         transfers = new TransferMenuActions(bank, ui);
         admin = new AdminMenuActions(bank, ui);
         BankAccount sample = bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
         System.out.printf(
-            "(Sample customer account for testing transfers: #%s)%n",
-            sample.getAccountNumber());
+                "(Sample customer account for testing transfers: #%s)%n",
+                sample.getAccountNumber());
     }
 
     public void displayOptions() {
         System.out.println("\nWelcome to the 237 Bank App!");
+        for (BankAccount account : bank.getAccounts()) {
+            if (account.isLowBalance()) {
+                System.out.printf(
+                        "ALERT: Account #%s balance is below $1,000.00!%n",
+                        account.getAccountNumber());
+            }
+        }
         System.out.println("1. Make a deposit");
         System.out.println("2. View transaction history");
         System.out.println("3. Transfer to another account");
@@ -44,7 +52,7 @@ public class MainMenu {
 
     public int getUserSelection(int maximum) {
         return ui.readSelection(
-            maximum, "Please make a selection: ");
+                maximum, "Please make a selection: ");
     }
 
     public void processInput(int selection) {
@@ -62,7 +70,7 @@ public class MainMenu {
             case 11 -> accounts.creditScore();
             case 12 -> accounts.exportTransactionHistory();
             case 13 -> System.out.println(
-                "Thank you for using the 237 Bank App!");
+                    "Thank you for using the 237 Bank App!");
             default -> System.out.println("Invalid selection.");
         }
     }
