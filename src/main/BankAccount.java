@@ -6,10 +6,9 @@ import java.util.List;
 
 public class BankAccount {
 
-    public static final String FROZEN_ACCOUNT_REASON =
-        "This account is temporarily frozen pending a security review. "
-        + "To resolve the issue and restore account access, "
-        + "please contact customer support at xxx-xxx-xxxx.";
+    public static final String FROZEN_ACCOUNT_REASON = "This account is temporarily frozen pending a security review. "
+            + "To resolve the issue and restore account access, "
+            + "please contact customer support at xxx-xxx-xxxx.";
 
     private final String accountNumber;
     private final String ssn;
@@ -17,6 +16,7 @@ public class BankAccount {
     private boolean frozen;
     private List<Transaction> transactionHistory;
     private static final double OVERDRAFT_FEE = 10.00;
+    private static final double LOW_BALANCE_THRESHOLD = 1000.0;
 
     public BankAccount() {
         this.accountNumber = AccountNumbers.next();
@@ -52,8 +52,7 @@ public class BankAccount {
 
         if (!Double.isFinite(balance + amount)) {
             throw new IllegalArgumentException(
-                "Deposit exceeds account limits."
-            );
+                    "Deposit exceeds account limits.");
         }
 
         balance += amount;
@@ -81,7 +80,7 @@ public class BankAccount {
         AccountValidation.requireInterestRate(interestRate);
         if (balance < 0) {
             throw new IllegalStateException(
-                "Cannot pay interest to an overdrawn account. Resolve the overdraft first.");
+                    "Cannot pay interest to an overdrawn account. Resolve the overdraft first.");
         }
         double payment = balance * (interestRate / 100);
         if (!Double.isFinite(payment) || !Double.isFinite(balance + payment)) {
@@ -106,9 +105,8 @@ public class BankAccount {
 
         destination.balance += amount;
         destination.recordTransaction(
-            TransactionType.TRANSFER_IN,
-            amount
-        );
+                TransactionType.TRANSFER_IN,
+                amount);
     }
 
     public void collectFee(double feeAmount) {
@@ -118,6 +116,10 @@ public class BankAccount {
 
         balance -= feeAmount;
         recordTransaction(TransactionType.FEE, feeAmount);
+    }
+
+    public boolean isLowBalance() {
+        return this.balance < LOW_BALANCE_THRESHOLD;
     }
 
     public void freeze() {
@@ -134,8 +136,7 @@ public class BankAccount {
 
     private void recordTransaction(TransactionType type, double amount) {
         transactionHistory.add(
-            new Transaction(type, amount, balance)
-        );
+                new Transaction(type, amount, balance));
     }
 
     public String getAccountNumber() {
