@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public class MainMenu {
     private static final String SAMPLE_CUSTOMER_SSN = "234-56-7890";
-    private static final int EXIT_SELECTION = 14;
+    private static final int EXIT_SELECTION = 13;
 
     private final Bank bank;
     private final MenuIO ui;
