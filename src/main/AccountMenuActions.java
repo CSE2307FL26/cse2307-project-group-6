@@ -1,7 +1,11 @@
 
 package main;
 
+import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 final class AccountMenuActions {
     private final Bank bank;
@@ -13,8 +17,10 @@ final class AccountMenuActions {
     }
 
     void performDeposit() {
-        BankAccount account = ui.selectAccount("Which account would you like to deposit into?");
-        Double amount = ui.readNumber("How much would you like to deposit: ");
+        BankAccount account = ui.selectAccount(
+            "Which account would you like to deposit into?");
+        Double amount = ui.readNumber(
+            "How much would you like to deposit: ");
         if (amount == null) return;
         try {
             account.deposit(amount);
@@ -24,26 +30,26 @@ final class AccountMenuActions {
         }
     }
 
-
     void creditScore() {
         BankAccount account = ui.selectAccount(
-        "Which account would you like to check credit score for?");
+            "Which account would you like to check credit score for?");
         try {
             double balance = account.getBalance();
             int score = CreditScore.calculateCreditScore(balance);
 
             System.out.printf("Credit score for account #%s: %d%n",
-            account.getAccountNumber(), score);
+                account.getAccountNumber(), score);
             System.out.println(CreditScore.explainCreditScore(balance));
         } catch (IllegalArgumentException | IllegalStateException exception) {
             ui.printFailure("Credit Score Check", exception);
         }
     }
 
-
     void performWithdraw() {
-        BankAccount account = ui.selectAccount("Which account would you like to withdraw from?");
-        Double amount = ui.readNumber("How much would you like to withdraw: ");
+        BankAccount account = ui.selectAccount(
+            "Which account would you like to withdraw from?");
+        Double amount = ui.readNumber(
+            "How much would you like to withdraw: ");
         if (amount == null) return;
         try {
             account.withdraw(amount);
@@ -62,15 +68,21 @@ final class AccountMenuActions {
         ui.displayAccounts();
         int sourceIndex = ui.readSelection(count,
             "Select the account to merge FROM (it will be closed): ") - 1;
-        int targetIndex = ui.readSelection(count, "Select the account to merge INTO: ") - 1;
-        mergeSelectedAccounts(bank.getAccount(sourceIndex), bank.getAccount(targetIndex));
+        int targetIndex = ui.readSelection(count,
+            "Select the account to merge INTO: ") - 1;
+        mergeSelectedAccounts(
+            bank.getAccount(sourceIndex), bank.getAccount(targetIndex));
     }
 
-    private void mergeSelectedAccounts(BankAccount source, BankAccount target) {
+    private void mergeSelectedAccounts(
+            BankAccount source, BankAccount target) {
         try {
-            bank.mergeAccounts(source.getAccountNumber(), target.getAccountNumber());
-            System.out.printf("Merged account #%s into #%s. New balance: $%.2f%n",
-                source.getAccountNumber(), target.getAccountNumber(), target.getBalance());
+            bank.mergeAccounts(
+                source.getAccountNumber(), target.getAccountNumber());
+            System.out.printf(
+                "Merged account #%s into #%s. New balance: $%.2f%n",
+                source.getAccountNumber(),
+                target.getAccountNumber(), target.getBalance());
         } catch (IllegalArgumentException | IllegalStateException exception) {
             ui.printFailure("Merge", exception);
         }
@@ -85,13 +97,15 @@ final class AccountMenuActions {
     void viewTransactionHistory() {
         BankAccount account = ui.selectAccount(
             "Which account's history would you like to view?");
-        List<BankAccount.Transaction> history = account.getTransactionHistory();
+        List<BankAccount.Transaction> history =
+            account.getTransactionHistory();
         if (history.isEmpty()) {
             System.out.println("No transactions yet.");
             return;
         }
         System.out.println("Transaction history:");
-        System.out.printf("%-14s %12s %14s%n", "Type", "Amount", "Balance");
+        System.out.printf(
+            "%-14s %12s %14s%n", "Type", "Amount", "Balance");
         for (BankAccount.Transaction transaction : history) {
             printTransaction(transaction);
         }
@@ -99,16 +113,37 @@ final class AccountMenuActions {
 
     private void printTransaction(BankAccount.Transaction transaction) {
         String sign = transaction.getType().isCredit() ? "+" : "-";
-        System.out.printf("%-14s %12s %14s%n", transaction.getType().getLabel(),
+        System.out.printf(
+            "%-14s %12s %14s%n",
+            transaction.getType().getLabel(),
             String.format("%s$%.2f", sign, transaction.getAmount()),
             String.format("$%.2f", transaction.getBalanceAfter()));
     }
 
+    void exportTransactionHistory() {
+        BankAccount account = ui.selectAccount(
+            "Which account's transaction history would you like to export?");
+        String suggested = "transactions_" + account.getAccountNumber() + ".csv";
+        String filename = ui.readLine(
+            "Enter a CSV file path (press Enter for " + suggested + "): ");
+        if (filename.isEmpty()) filename = suggested;
+        else if (!filename.toLowerCase(Locale.ROOT).endsWith(".csv")) filename += ".csv";
+        try {
+            Path path = Path.of(filename);
+            TransactionCSVExporter.export(account, path);
+            System.out.println("Transaction history exported to: " + path.toAbsolutePath());
+        } catch (IOException | InvalidPathException exception) {
+            ui.printFailure("CSV export", exception);
+        }
+    }
+
     void openNewAccount() {
         BankAccount account = bank.openAccount();
-        System.out.printf("New account opened! Account #%s (SSN %s)%n",
+        System.out.printf(
+            "New account opened! Account #%s (SSN %s)%n",
             account.getAccountNumber(), account.getMaskedSsn());
-        System.out.printf("You now have %d accounts.%n", bank.getNumberOfAccounts());
+        System.out.printf(
+            "You now have %d accounts.%n", bank.getNumberOfAccounts());
     }
 
     void closeExistingAccount() {
@@ -118,14 +153,16 @@ final class AccountMenuActions {
             return;
         }
         ui.displayAccounts();
-        int index = ui.readSelection(count, "Select the account number to close: ") - 1;
+        int index = ui.readSelection(count,
+            "Select the account number to close: ") - 1;
         closeSelectedAccount(index);
     }
 
     private void closeSelectedAccount(int index) {
         try {
             double payout = bank.closeAccount(index);
-            System.out.printf("Account closed. Payout: $%.2f%n", payout);
+            System.out.printf(
+                "Account closed. Payout: $%.2f%n", payout);
         } catch (IllegalArgumentException | IllegalStateException exception) {
             ui.printFailure("Account closure", exception);
         }
@@ -142,15 +179,21 @@ final class AccountMenuActions {
         }
     }
 
-    private void printFreezeStatus(BankAccount account, boolean frozen) {
+    private void printFreezeStatus(
+            BankAccount account, boolean frozen) {
         if (frozen) {
-            System.out.printf("Account #%s has been frozen.%n", account.getAccountNumber());
-            System.out.println("All transactions on this account are now restricted.");
+            System.out.printf(
+                "Account #%s has been frozen.%n",
+                account.getAccountNumber());
+            System.out.println(
+                "All transactions on this account are now restricted.");
             System.out.println(BankAccount.FROZEN_ACCOUNT_REASON);
         } else {
-            System.out.printf("Account #%s has been unfrozen successfully.%n",
+            System.out.printf(
+                "Account #%s has been unfrozen successfully.%n",
                 account.getAccountNumber());
-            System.out.println("All account transactions have been restored.");
+            System.out.println(
+                "All account transactions have been restored.");
         }
     }
 }
