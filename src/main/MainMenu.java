@@ -28,7 +28,6 @@ public class MainMenu {
 
     public void displayOptions() {
         System.out.println("\nWelcome to the 237 Bank App!");
-
         for (BankAccount account : bank.getAccounts()) {
             if (account.isLowBalance()) {
                 System.out.printf(
@@ -36,7 +35,6 @@ public class MainMenu {
                         account.getAccountNumber());
             }
         }
-
         System.out.println("1. Make a deposit");
         System.out.println("2. View transaction history");
         System.out.println("3. Transfer to another account");

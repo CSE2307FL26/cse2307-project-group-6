@@ -31,6 +31,7 @@ final class AccountMenuActions {
         }
     }
 
+
     void creditScore() {
         double total = bank.getTotalBalance();
         int score = CreditScore.calculateCreditScore(total);
