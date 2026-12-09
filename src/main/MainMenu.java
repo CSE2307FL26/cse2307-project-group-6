@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public class MainMenu {
     private static final String SAMPLE_CUSTOMER_SSN = "234-56-7890";
-    private static final int EXIT_SELECTION = 12;
+    private static final int EXIT_SELECTION = 13;
 
     private final MenuIO ui;
     private final AccountMenuActions accounts;
@@ -20,7 +20,8 @@ public class MainMenu {
         transfers = new TransferMenuActions(bank, ui);
         admin = new AdminMenuActions(bank, ui);
         BankAccount sample = bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
-        System.out.printf("(Sample customer account for testing transfers: #%s)%n",
+        System.out.printf(
+            "(Sample customer account for testing transfers: #%s)%n",
             sample.getAccountNumber());
     }
 
@@ -37,15 +38,15 @@ public class MainMenu {
         System.out.println("9. Merge accounts");
         System.out.println("10. Freeze or unfreeze an account");
         System.out.println("11. Credit Score");
-        System.out.println("12. Exit the app");
-        
+        System.out.println("12. Export transaction history to CSV");
+        System.out.println("13. Exit the app");
     }
 
     public int getUserSelection(int maximum) {
-        return ui.readSelection(maximum, "Please make a selection: ");
+        return ui.readSelection(
+            maximum, "Please make a selection: ");
     }
 
-    
     public void processInput(int selection) {
         switch (selection) {
             case 1 -> accounts.performDeposit();
@@ -59,7 +60,9 @@ public class MainMenu {
             case 9 -> accounts.mergeTwoAccounts();
             case 10 -> accounts.performFreezeAccount();
             case 11 -> accounts.creditScore();
-            case 12 -> System.out.println("Thank you for using the 237 Bank App!");
+            case 12 -> accounts.exportTransactionHistory();
+            case 13 -> System.out.println(
+                "Thank you for using the 237 Bank App!");
             default -> System.out.println("Invalid selection.");
         }
     }
