@@ -31,12 +31,6 @@ final class AccountMenuActions {
         }
     }
 
-    void lowBalanceAlerts() {
-        BankAccount account = ui.selectAccount("Which account would you like to enable low balance alerts for?");
-        if (account == null)
-            return;
-        ui.printBalance(account);
-    }
 
     void creditScore() {
         BankAccount account = ui.selectAccount(
