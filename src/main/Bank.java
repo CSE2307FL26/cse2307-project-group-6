@@ -22,6 +22,11 @@ public class Bank {
         return administrator.login(password);
     }
 
+    public void addBeneficiary(BankAccount account, String beneficiarySsn) {
+        directory.requireOwnedAccount(account);
+        account.addBeneficiary(beneficiarySsn);
+    }
+
     public void logoutAdministrator() {
         administrator.logout();
     }
@@ -63,12 +68,12 @@ public class Bank {
     }
 
     public void transferBetweenOwnAccounts(BankAccount source,
-                                            BankAccount destination, double amount) {
+            BankAccount destination, double amount) {
         directory.transferBetweenOwnAccounts(source, destination, amount);
     }
 
     public void transferToAccountNumber(BankAccount source,
-                                        String destinationNumber, double amount) {
+            String destinationNumber, double amount) {
         directory.transferToAccountNumber(source, destinationNumber, amount);
     }
 
@@ -90,6 +95,10 @@ public class Bank {
 
     public String getSsn() {
         return ssn;
+    }
+
+    public double getTotalBalance() {
+        return directory.getTotalBalance();
     }
 
     public String getMaskedSsn() {
