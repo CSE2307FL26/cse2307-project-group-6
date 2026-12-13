@@ -33,18 +33,13 @@ final class AccountMenuActions {
 
 
     void creditScore() {
-        BankAccount account = ui.selectAccount(
-                "Which account would you like to check credit score for?");
-        try {
-            double balance = account.getBalance();
-            int score = CreditScore.calculateCreditScore(balance);
+        double total = bank.getTotalBalance();
+        int score = CreditScore.calculateCreditScore(total);
 
-            System.out.printf("Credit score for account #%s: %d%n",
-                    account.getAccountNumber(), score);
-            System.out.println(CreditScore.explainCreditScore(balance));
-        } catch (IllegalArgumentException | IllegalStateException exception) {
-            ui.printFailure("Credit Score Check", exception);
-        }
+        System.out.printf("Combined balance across %d accounts: $%.2f%n",
+                bank.getNumberOfAccounts(), total);
+        System.out.printf("Credit score: %d%n", score);
+        System.out.println(CreditScore.explainCreditScore(total));
     }
 
     void performWithdraw() {
@@ -95,6 +90,20 @@ final class AccountMenuActions {
         BankAccount account = ui.selectAccount(
                 "Which account's balance would you like to check?");
         ui.printBalance(account);
+    }
+
+    void addBeneficiary() {
+        BankAccount account = ui.selectAccount(
+                "Which account is this beneficiary for?");
+        String beneficiarySsn = ui.readLine(
+                "Enter the beneficiary's SSN (123-45-6789): ");
+        try {
+            bank.addBeneficiary(account, beneficiarySsn);
+            System.out.printf("Beneficiary %s added to account #%s.%n",
+                    BankAccount.maskSsn(beneficiarySsn), account.getAccountNumber());
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            ui.printFailure("Add beneficiary", exception);
+        }
     }
 
     void viewTransactionHistory() {

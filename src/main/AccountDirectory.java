@@ -19,8 +19,8 @@ final class AccountDirectory {
 
     BankAccount openAccount() {
         BankAccount account = ssn == null
-            ? new BankAccount()
-            : new BankAccount(ssn);
+                ? new BankAccount()
+                : new BankAccount(ssn);
 
         accounts.add(account);
         registerAccount(account);
@@ -42,7 +42,11 @@ final class AccountDirectory {
         if (source.getBalance() > 0) {
             source.transfer(target, source.getBalance());
         }
-
+        for (String beneficiary : source.getBeneficiarySsns()) {
+            if (!target.getBeneficiarySsns().contains(beneficiary)) {
+                target.addBeneficiary(beneficiary);
+            }
+        }
         unregisterAccount(source);
         return target;
     }
@@ -50,16 +54,16 @@ final class AccountDirectory {
     private void validateMerge(BankAccount source, BankAccount target) {
         if (source == target) {
             throw new IllegalArgumentException(
-                "Cannot merge an account into itself.");
+                    "Cannot merge an account into itself.");
         }
         if (source.isFrozen() || target.isFrozen()) {
             throw new IllegalStateException(
-                "Cannot merge a frozen account. "
-                + BankAccount.FROZEN_ACCOUNT_REASON);
+                    "Cannot merge a frozen account. "
+                            + BankAccount.FROZEN_ACCOUNT_REASON);
         }
         if (source.getBalance() < 0) {
             throw new IllegalStateException(
-                "Resolve the source account overdraft before merging.");
+                    "Resolve the source account overdraft before merging.");
         }
     }
 
@@ -77,14 +81,14 @@ final class AccountDirectory {
             }
         }
         throw new IllegalArgumentException(
-            "No account with number " + number + ".");
+                "No account with number " + number + ".");
     }
 
     BankAccount findAccountByNumber(String number) {
         BankAccount account = accountsByNumber.get(number);
         if (account == null) {
             throw new IllegalArgumentException(
-                "No account with number " + number + " exists.");
+                    "No account with number " + number + " exists.");
         }
         return account;
     }
@@ -118,7 +122,7 @@ final class AccountDirectory {
 
         if (accounts.size() == 1) {
             throw new IllegalStateException(
-                "Cannot close your only account.");
+                    "Cannot close your only account.");
         }
 
         validateClosure(account);
@@ -129,19 +133,19 @@ final class AccountDirectory {
     private void validateClosure(BankAccount account) {
         if (account.isFrozen()) {
             throw new IllegalStateException(
-                "Account closure declined. "
-                + BankAccount.FROZEN_ACCOUNT_REASON);
+                    "Account closure declined. "
+                            + BankAccount.FROZEN_ACCOUNT_REASON);
         }
         if (account.getBalance() < 0) {
             throw new IllegalStateException(
-                "Resolve the account overdraft before closing.");
+                    "Resolve the account overdraft before closing.");
         }
     }
 
     void requireOwnedAccount(BankAccount account) {
         if (account == null || !accounts.contains(account)) {
             throw new IllegalArgumentException(
-                "Account does not belong to this customer.");
+                    "Account does not belong to this customer.");
         }
     }
 
@@ -151,6 +155,14 @@ final class AccountDirectory {
 
     int getNumberOfAccounts() {
         return accounts.size();
+    }
+
+    double getTotalBalance() {
+        double total = 0;
+        for (BankAccount account : accounts) {
+            total += account.getBalance();
+        }
+        return total;
     }
 
     private void registerAccount(BankAccount account) {

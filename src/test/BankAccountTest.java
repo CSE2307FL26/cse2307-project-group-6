@@ -1,4 +1,3 @@
-
 package test;
 
 import main.BankAccount;
@@ -775,5 +774,162 @@ public class BankAccountTest {
                 account.getBalance(), 0.01);
         assertEquals(historySize,
                 account.getTransactionHistory().size());
+    }
+
+    // Beneficiary tests.
+
+    private static final String BENEFICIARY_SSN = "345-67-8901";
+    private static final String SECOND_BENEFICIARY_SSN = "456-78-9012";
+
+    @Test
+    public void newAccountHasNoBeneficiaries() {
+        assertTrue(new BankAccount(TEST_SSN).getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void addBeneficiaryStoresSsn() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void addBeneficiaryNormalizesSsnWithoutDashes() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary("345678901");
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void addBeneficiaryTrimsWhitespace() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary("  345-67-8901  ");
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void accountCanHaveMultipleBeneficiaries() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+        account.addBeneficiary(SECOND_BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN, SECOND_BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsInvalidSsn() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("12345"));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("abc-de-fghi"));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("000-12-3456"));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(""));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsNullSsn() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(null));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsDuplicateInEitherFormat() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(BENEFICIARY_SSN));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("345678901"));
+
+        assertEquals(1, account.getBeneficiarySsns().size());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsAccountOwner() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(TEST_SSN));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("123456789"));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void accountWithoutOwnerSsnCanHaveBeneficiaries() {
+        BankAccount account = new BankAccount();
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void frozenAccountRejectsNewBeneficiary() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.freeze();
+
+        assertThrows(IllegalStateException.class,
+                () -> account.addBeneficiary(BENEFICIARY_SSN));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void unfrozenAccountAcceptsBeneficiaryAgain() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.freeze();
+        account.unfreeze();
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(1, account.getBeneficiarySsns().size());
+    }
+
+    @Test
+    public void beneficiaryListIsACopy() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        List<String> snapshot = account.getBeneficiarySsns();
+        account.addBeneficiary(SECOND_BENEFICIARY_SSN);
+
+        assertEquals(1, snapshot.size());
+        assertEquals(2, account.getBeneficiarySsns().size());
+    }
+
+    @Test
+    public void addingBeneficiaryDoesNotChangeBalanceOrHistory() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.deposit(100);
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(100, account.getBalance(), 0.01);
+        assertEquals(1, account.getTransactionHistory().size());
     }
 }
