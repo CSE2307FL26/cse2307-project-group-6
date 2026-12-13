@@ -14,14 +14,14 @@ final class AccountDirectory {
 
     AccountDirectory(String ssn) {
         this.ssn = ssn;
-        openAccount();
+        openAccount(AccountType.CHECKING);
     }
 
-    BankAccount openAccount() {
+    BankAccount openAccount(AccountType type) {
         BankAccount account = ssn == null
-                ? new BankAccount()
-                : new BankAccount(ssn);
-
+            ? new BankAccount(type)
+            : new BankAccount(ssn, type);
+        
         accounts.add(account);
         registerAccount(account);
         return account;

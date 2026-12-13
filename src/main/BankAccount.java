@@ -12,27 +12,42 @@ public class BankAccount {
 
     private final String accountNumber;
     private final String ssn;
+    private final AccountType accountType;
     private double balance;
     private boolean frozen;
     private List<Transaction> transactionHistory;
     private static final double OVERDRAFT_FEE = 10.00;
     private static final double LOW_BALANCE_THRESHOLD = 1000.0;
 
+    
     public BankAccount() {
+        this(null, AccountType.CHECKING, true);
+    }
+
+    public BankAccount(String ssn) {
+        this(ssn, AccountType.CHECKING, false);
+    }
+
+    public BankAccount(AccountType type) {
+        this(null, type, true);
+    }
+
+    public BankAccount(String ssn, AccountType type) {
+        this(ssn, type, false);
+    }
+
+    private BankAccount(String ssn, AccountType type, boolean noSsn) {
+        if (type == null) {
+            throw new IllegalArgumentException("Account type is required.");
+        }
         this.accountNumber = AccountNumbers.next();
-        this.ssn = null;
+        this.ssn = noSsn ? null : normalizeSsn(ssn);
+        this.accountType = type;
         this.balance = 0;
         this.frozen = false;
         this.transactionHistory = new ArrayList<>();
     }
 
-    public BankAccount(String ssn) {
-        this.accountNumber = AccountNumbers.next();
-        this.ssn = normalizeSsn(ssn);
-        this.balance = 0;
-        this.frozen = false;
-        this.transactionHistory = new ArrayList<>();
-    }
 
     public static String normalizeSsn(String ssn) {
         return SsnFormatter.normalize(ssn);
@@ -56,7 +71,7 @@ public class BankAccount {
         }
 
         balance += amount;
-        recordTransaction(TransactionType.DEPOSIT, amount);
+        Transaction.record(transactionHistory,TransactionType.DEPOSIT, amount, balance);
     }
 
     private final List<String> beneficiarySsns = new ArrayList<>();
@@ -86,10 +101,10 @@ public class BankAccount {
             throw new IllegalArgumentException("Withdrawal exceeds account limits.");
         }
         balance -= amount;
-        recordTransaction(TransactionType.WITHDRAWAL, amount);
+        Transaction.record(transactionHistory, TransactionType.WITHDRAWAL, amount, balance);
         if (overdraft) {
             balance -= OVERDRAFT_FEE;
-            recordTransaction(TransactionType.FEE, OVERDRAFT_FEE);
+            Transaction.record(transactionHistory, TransactionType.FEE, OVERDRAFT_FEE, balance);
         }
     }
 
@@ -106,10 +121,11 @@ public class BankAccount {
         }
         balance += payment;
         if (payment > 0) {
-            recordTransaction(TransactionType.INTEREST, payment);
+            Transaction.record(transactionHistory, TransactionType.INTEREST, payment, balance);
         }
     }
 
+    
     public void transfer(BankAccount destination, double amount) {
         AccountValidation.requireActive(this);
         AccountValidation.requirePositiveAmount(amount);
@@ -119,13 +135,14 @@ public class BankAccount {
         AccountValidation.requireActive(destination);
 
         balance -= amount;
-        recordTransaction(TransactionType.TRANSFER_OUT, amount);
+        Transaction.record(transactionHistory,
+            TransactionType.TRANSFER_OUT, amount, balance);
 
         destination.balance += amount;
-        destination.recordTransaction(
-                TransactionType.TRANSFER_IN,
-                amount);
+        Transaction.record(destination.transactionHistory,
+            TransactionType.TRANSFER_IN, amount, destination.balance);
     }
+
 
     public void collectFee(double feeAmount) {
         AccountValidation.requireActive(this);
@@ -133,7 +150,7 @@ public class BankAccount {
         AccountValidation.requireSufficientFunds(feeAmount, balance);
 
         balance -= feeAmount;
-        recordTransaction(TransactionType.FEE, feeAmount);
+        Transaction.record(transactionHistory, TransactionType.FEE, feeAmount, balance);
     }
 
     public boolean isLowBalance() {
@@ -152,9 +169,9 @@ public class BankAccount {
         return frozen;
     }
 
-    private void recordTransaction(TransactionType type, double amount) {
-        transactionHistory.add(
-                new Transaction(type, amount, balance));
+
+    public AccountType getAccountType() {
+        return accountType;
     }
 
     public String getAccountNumber() {
@@ -206,6 +223,15 @@ public class BankAccount {
         private final TransactionType type;
         private final double amount;
         private final double balanceAfter;
+
+        private static void record(
+            List<Transaction> history,
+            TransactionType type,
+            double amount,
+            double balance){
+                history.add(new Transaction(type, amount, balance));
+
+        }
 
         public Transaction(
                 TransactionType type,

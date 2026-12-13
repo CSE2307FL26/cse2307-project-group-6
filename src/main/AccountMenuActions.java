@@ -151,12 +151,18 @@ final class AccountMenuActions {
     }
 
     void openNewAccount() {
-        BankAccount account = bank.openAccount();
+        AccountType type = ui.selectAccountType();
+        BankAccount account = bank.openAccount(type);
+
         System.out.printf(
-                "New account opened! Account #%s (SSN %s)%n",
-                account.getAccountNumber(), account.getMaskedSsn());
+            "%s account opened! Account #%s (SSN %s)%n",
+            type.getLabel(),
+            account.getAccountNumber(),
+            account.getMaskedSsn());
+
         System.out.printf(
-                "You now have %d accounts.%n", bank.getNumberOfAccounts());
+            "You now have %d accounts.%n",
+            bank.getNumberOfAccounts());
     }
 
     void closeExistingAccount() {
