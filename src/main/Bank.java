@@ -43,8 +43,16 @@ public class Bank {
         account.addInterest(rate);
     }
 
-    public BankAccount openAccount() {
-        return directory.openAccount();
+    public BankAccount openAccount(AccountType... types) {
+        if (types == null || types.length > 1
+                || (types.length == 1 && types[0] == null)) {
+            throw new IllegalArgumentException("Choose one account type.");
+        }
+
+        AccountType type = types.length == 0
+            ? AccountType.CHECKING : types[0];
+
+        return directory.openAccount(type);
     }
 
     public BankAccount openAccountForOtherCustomer(String otherSsn) {

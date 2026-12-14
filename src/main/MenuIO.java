@@ -68,16 +68,34 @@ final class MenuIO {
             readSelection(count, "Select an account number: ") - 1);
     }
 
+    AccountType selectAccountType() {
+        System.out.println(
+            "Which type of account would you like to open?");
+        System.out.println("1. Checking");
+        System.out.println("2. Savings");
+
+        int choice = readSelection(2, "Please make a selection: ");
+
+        return choice == 1
+            ? AccountType.CHECKING : AccountType.SAVINGS;
+    }
+
+
     void displayAccounts() {
         for (int index = 0; index < bank.getNumberOfAccounts(); index++) {
             BankAccount account = bank.getAccount(index);
             String status = account.isFrozen() ? "Frozen" : "Active";
+
             System.out.printf(
-                "%d. Account #%s  Balance: $%.2f  Status: %s%n",
-                index + 1, account.getAccountNumber(),
-                account.getBalance(), status);
+                "%d. %s Account #%s  Balance: $%.2f  Status: %s%n",
+                index + 1,
+                account.getAccountType().getLabel(),
+                account.getAccountNumber(),
+                account.getBalance(),
+                status);
         }
     }
+
 
     void printBalance(BankAccount account) {
         System.out.printf("Account #%s balance: $%.2f%n",
