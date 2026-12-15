@@ -1,4 +1,3 @@
-
 package test;
 
 import main.Bank;
@@ -222,9 +221,8 @@ public class BankTest {
         BankAccount opened = bank.openAccount();
 
         assertSame(
-            opened,
-            bank.getAccountByNumber(opened.getAccountNumber())
-        );
+                opened,
+                bank.getAccountByNumber(opened.getAccountNumber()));
     }
 
     @Test
@@ -247,20 +245,17 @@ public class BankTest {
         target.deposit(100);
 
         assertSame(
-            target,
-            bank.mergeAccounts(
-                source.getAccountNumber(),
-                target.getAccountNumber()
-            )
-        );
+                target,
+                bank.mergeAccounts(
+                        source.getAccountNumber(),
+                        target.getAccountNumber()));
 
         assertEquals(150, target.getBalance(), 0.01);
         assertEquals(1, bank.getNumberOfAccounts());
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.findAccountByNumber(
-                    source.getAccountNumber()
-                ));
+                        source.getAccountNumber()));
     }
 
     @Test
@@ -270,9 +265,8 @@ public class BankTest {
         BankAccount source = bank.openAccount();
 
         bank.mergeAccounts(
-            source.getAccountNumber(),
-            target.getAccountNumber()
-        );
+                source.getAccountNumber(),
+                target.getAccountNumber());
 
         assertEquals(1, bank.getNumberOfAccounts());
     }
@@ -289,14 +283,12 @@ public class BankTest {
     @Test
     void cannotMergeWithAnotherCustomersAccount() {
         Bank bank = new Bank(TEST_SSN);
-        BankAccount other =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount other = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.mergeAccounts(
-                    other.getAccountNumber(),
-                    bank.getAccount(0).getAccountNumber()
-                ));
+                        other.getAccountNumber(),
+                        bank.getAccount(0).getAccountNumber()));
     }
 
     @Test
@@ -309,18 +301,16 @@ public class BankTest {
 
         assertThrows(IllegalStateException.class,
                 () -> bank.mergeAccounts(
-                    source.getAccountNumber(),
-                    target.getAccountNumber()
-                ));
+                        source.getAccountNumber(),
+                        target.getAccountNumber()));
 
         source.unfreeze();
         target.freeze();
 
         assertThrows(IllegalStateException.class,
                 () -> bank.mergeAccounts(
-                    source.getAccountNumber(),
-                    target.getAccountNumber()
-                ));
+                        source.getAccountNumber(),
+                        target.getAccountNumber()));
 
         assertEquals(2, bank.getNumberOfAccounts());
     }
@@ -335,9 +325,8 @@ public class BankTest {
 
         assertThrows(IllegalStateException.class,
                 () -> bank.mergeAccounts(
-                    source.getAccountNumber(),
-                    target.getAccountNumber()
-                ));
+                        source.getAccountNumber(),
+                        target.getAccountNumber()));
     }
 
     @Test
@@ -356,16 +345,14 @@ public class BankTest {
     public void testTransferToOtherCustomerMovesMoney() {
         Bank bank = new Bank();
         BankAccount myAccount = bank.getAccount(0);
-        BankAccount otherAccount =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount otherAccount = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         myAccount.deposit(100);
 
         bank.transferToAccountNumber(
-            myAccount,
-            otherAccount.getAccountNumber(),
-            40
-        );
+                myAccount,
+                otherAccount.getAccountNumber(),
+                40);
 
         assertEquals(60, myAccount.getBalance(), 0.01);
         assertEquals(40, otherAccount.getBalance(), 0.01);
@@ -375,26 +362,22 @@ public class BankTest {
     public void testTransferToOtherCustomerRecordsBothSides() {
         Bank bank = new Bank();
         BankAccount myAccount = bank.getAccount(0);
-        BankAccount otherAccount =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount otherAccount = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         myAccount.deposit(100);
 
         bank.transferToAccountNumber(
-            myAccount,
-            otherAccount.getAccountNumber(),
-            40
-        );
+                myAccount,
+                otherAccount.getAccountNumber(),
+                40);
 
         assertEquals(
-            BankAccount.TransactionType.TRANSFER_OUT,
-            myAccount.getTransactionHistory().get(1).getType()
-        );
+                BankAccount.TransactionType.TRANSFER_OUT,
+                myAccount.getTransactionHistory().get(1).getType());
 
         assertEquals(
-            BankAccount.TransactionType.TRANSFER_IN,
-            otherAccount.getTransactionHistory().get(0).getType()
-        );
+                BankAccount.TransactionType.TRANSFER_IN,
+                otherAccount.getTransactionHistory().get(0).getType());
     }
 
     @Test
@@ -411,9 +394,8 @@ public class BankTest {
         BankAccount myAccount = bank.getAccount(0);
 
         assertSame(
-            myAccount,
-            bank.findAccountByNumber(myAccount.getAccountNumber())
-        );
+                myAccount,
+                bank.findAccountByNumber(myAccount.getAccountNumber()));
     }
 
     @Test
@@ -424,8 +406,7 @@ public class BankTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferToAccountNumber(
-                    myAccount, "99999999", 40
-                ));
+                        myAccount, "99999999", 40));
 
         assertEquals(100, myAccount.getBalance(), 0.01);
     }
@@ -442,8 +423,7 @@ public class BankTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferToAccountNumber(
-                    myAccount, closedNumber, 40
-                ));
+                        myAccount, closedNumber, 40));
 
         assertEquals(100, myAccount.getBalance(), 0.01);
     }
@@ -452,17 +432,15 @@ public class BankTest {
     public void testTransferToOtherCustomerWithInsufficientFundsFails() {
         Bank bank = new Bank();
         BankAccount myAccount = bank.getAccount(0);
-        BankAccount otherAccount =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount otherAccount = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         myAccount.deposit(10);
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferToAccountNumber(
-                    myAccount,
-                    otherAccount.getAccountNumber(),
-                    40
-                ));
+                        myAccount,
+                        otherAccount.getAccountNumber(),
+                        40));
 
         assertEquals(10, myAccount.getBalance(), 0.01);
         assertEquals(0, otherAccount.getBalance(), 0.01);
@@ -472,17 +450,15 @@ public class BankTest {
     public void testTransferToOtherCustomerWithNegativeAmountFails() {
         Bank bank = new Bank();
         BankAccount myAccount = bank.getAccount(0);
-        BankAccount otherAccount =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount otherAccount = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         myAccount.deposit(100);
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferToAccountNumber(
-                    myAccount,
-                    otherAccount.getAccountNumber(),
-                    -5
-                ));
+                        myAccount,
+                        otherAccount.getAccountNumber(),
+                        -5));
     }
 
     @Test
@@ -493,10 +469,9 @@ public class BankTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferToAccountNumber(
-                    myAccount,
-                    myAccount.getAccountNumber(),
-                    40
-                ));
+                        myAccount,
+                        myAccount.getAccountNumber(),
+                        40));
     }
 
     // Administrator tests.
@@ -546,9 +521,8 @@ public class BankTest {
 
         assertEquals(95, account.getBalance(), 0.01);
         assertEquals(
-            BankAccount.TransactionType.FEE,
-            account.getTransactionHistory().get(1).getType()
-        );
+                BankAccount.TransactionType.FEE,
+                account.getTransactionHistory().get(1).getType());
     }
 
     @Test
@@ -562,9 +536,8 @@ public class BankTest {
 
         assertEquals(110, account.getBalance(), 0.01);
         assertEquals(
-            BankAccount.TransactionType.INTEREST,
-            account.getTransactionHistory().get(1).getType()
-        );
+                BankAccount.TransactionType.INTEREST,
+                account.getTransactionHistory().get(1).getType());
     }
 
     @Test
@@ -591,8 +564,7 @@ public class BankTest {
     @Test
     void adminCannotOperateOnExternalCustomerAccount() {
         Bank bank = new Bank();
-        BankAccount other =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount other = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         bank.loginAdministrator("ab123");
 
@@ -632,15 +604,13 @@ public class BankTest {
     void ownAccountTransferRejectsUnknownDestination() {
         Bank bank = new Bank();
         BankAccount source = bank.getAccount(0);
-        BankAccount external =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount external = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         source.deposit(100);
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferBetweenOwnAccounts(
-                    source, external, 10
-                ));
+                        source, external, 10));
 
         assertEquals(100, source.getBalance(), 0.01);
     }
@@ -655,10 +625,9 @@ public class BankTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.transferToAccountNumber(
-                    foreignSource,
-                    recipient.getAccountNumber(),
-                    40
-                ));
+                        foreignSource,
+                        recipient.getAccountNumber(),
+                        40));
 
         assertEquals(100, foreignSource.getBalance(), 0.01);
         assertEquals(0, recipient.getBalance(), 0.01);
@@ -686,8 +655,7 @@ public class BankTest {
     @Test
     void bankCannotFreezeAnotherCustomersAccount() {
         Bank bank = new Bank();
-        BankAccount external =
-            bank.openAccountForOtherCustomer(OTHER_SSN);
+        BankAccount external = bank.openAccountForOtherCustomer(OTHER_SSN);
 
         assertThrows(IllegalArgumentException.class,
                 () -> bank.toggleAccountFreeze(external));
@@ -727,5 +695,104 @@ public class BankTest {
                 () -> bank.closeAccount(1));
 
         assertEquals(2, bank.getNumberOfAccounts());
+    }
+
+    // Bank-level beneficiary tests.
+
+    private static final String BENEFICIARY_SSN = "345-67-8901";
+    private static final String SECOND_BENEFICIARY_SSN = "456-78-9012";
+
+    @Test
+    void bankAddsBeneficiaryToOwnedAccount() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount account = bank.getAccount(0);
+
+        bank.addBeneficiary(account, BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    void beneficiariesAreTrackedPerAccount() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount first = bank.getAccount(0);
+        BankAccount second = bank.openAccount();
+
+        bank.addBeneficiary(first, BENEFICIARY_SSN);
+
+        assertEquals(1, first.getBeneficiarySsns().size());
+        assertTrue(second.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    void sameBeneficiaryCanBeAddedToDifferentAccounts() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount first = bank.getAccount(0);
+        BankAccount second = bank.openAccount();
+
+        bank.addBeneficiary(first, BENEFICIARY_SSN);
+        bank.addBeneficiary(second, BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN), first.getBeneficiarySsns());
+        assertEquals(List.of(BENEFICIARY_SSN), second.getBeneficiarySsns());
+    }
+
+    @Test
+    void bankCannotAddBeneficiaryToAnotherCustomersAccount() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount external = bank.openAccountForOtherCustomer(OTHER_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.addBeneficiary(external, BENEFICIARY_SSN));
+
+        assertTrue(external.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    void bankCannotAddBeneficiaryToNullAccount() {
+        Bank bank = new Bank(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.addBeneficiary(null, BENEFICIARY_SSN));
+    }
+
+    @Test
+    void bankRejectsInvalidBeneficiarySsn() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount account = bank.getAccount(0);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bank.addBeneficiary(account, "not-an-ssn"));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    void bankRejectsBeneficiaryOnFrozenAccount() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount account = bank.getAccount(0);
+        bank.toggleAccountFreeze(account);
+
+        assertThrows(IllegalStateException.class,
+                () -> bank.addBeneficiary(account, BENEFICIARY_SSN));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    void mergeCarriesBeneficiariesToTargetWithoutDuplicates() {
+        Bank bank = new Bank(TEST_SSN);
+        BankAccount source = bank.getAccount(0);
+        BankAccount target = bank.openAccount();
+        source.addBeneficiary(BENEFICIARY_SSN);
+        source.addBeneficiary(SECOND_BENEFICIARY_SSN);
+        target.addBeneficiary(BENEFICIARY_SSN);
+
+        bank.mergeAccounts(
+                source.getAccountNumber(), target.getAccountNumber());
+
+        assertEquals(List.of(BENEFICIARY_SSN, SECOND_BENEFICIARY_SSN),
+                target.getBeneficiarySsns());
     }
 }

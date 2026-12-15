@@ -1,190 +1,162 @@
 
 package main;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class BankAccount {
 
-    private static int nextAccountNumber = 10000001;
-
-    public static final String FROZEN_ACCOUNT_REASON =
-        "This account is temporarily frozen pending a security review. "
-        + "To resolve the issue and restore account access, "
-        + "please contact customer support at xxx-xxx-xxxx.";
+    public static final String FROZEN_ACCOUNT_REASON = "This account is temporarily frozen pending a security review. "
+            + "To resolve the issue and restore account access, "
+            + "please contact customer support at xxx-xxx-xxxx.";
 
     private final String accountNumber;
     private final String ssn;
+    private final AccountType accountType;
     private double balance;
     private boolean frozen;
     private List<Transaction> transactionHistory;
     private static final double OVERDRAFT_FEE = 10.00;
+    private static final double LOW_BALANCE_THRESHOLD = 1000.0;
 
+    
     public BankAccount() {
-        this.accountNumber = generateAccountNumber();
-        this.ssn = null;
-        this.balance = 0;
-        this.frozen = false;
-        this.transactionHistory = new ArrayList<>();
+        this(null, AccountType.CHECKING, true);
     }
 
     public BankAccount(String ssn) {
-        this.accountNumber = generateAccountNumber();
-        this.ssn = normalizeSsn(ssn);
+        this(ssn, AccountType.CHECKING, false);
+    }
+
+    public BankAccount(AccountType type) {
+        this(null, type, true);
+    }
+
+    public BankAccount(String ssn, AccountType type) {
+        this(ssn, type, false);
+    }
+
+    private BankAccount(String ssn, AccountType type, boolean noSsn) {
+        if (type == null) {
+            throw new IllegalArgumentException("Account type is required.");
+        }
+        this.accountNumber = AccountNumbers.next();
+        this.ssn = noSsn ? null : normalizeSsn(ssn);
+        this.accountType = type;
         this.balance = 0;
         this.frozen = false;
         this.transactionHistory = new ArrayList<>();
     }
 
-    private static synchronized String generateAccountNumber() {
-        return String.valueOf(nextAccountNumber++);
-    }
 
     public static String normalizeSsn(String ssn) {
-        if (ssn == null) {
-            throw new IllegalArgumentException("SSN is required.");
-        }
-
-        String trimmed = ssn.trim();
-        String digits;
-
-        if (trimmed.matches("\\d{3}-\\d{2}-\\d{4}")) {
-            digits = trimmed.replace("-", "");
-        } else if (trimmed.matches("\\d{9}")) {
-            digits = trimmed;
-        } else {
-            throw new IllegalArgumentException(
-                "SSN must be 9 digits (123-45-6789 or 123456789)."
-            );
-        }
-
-        String area = digits.substring(0, 3);
-        String group = digits.substring(3, 5);
-        String serial = digits.substring(5);
-
-        if (area.equals("000")
-                || area.equals("666")
-                || area.charAt(0) == '9'
-                || group.equals("00")
-                || serial.equals("0000")) {
-            throw new IllegalArgumentException("SSN is not valid.");
-        }
-
-        return area + "-" + group + "-" + serial;
+        return SsnFormatter.normalize(ssn);
     }
 
     public static boolean isValidSsn(String ssn) {
-        try {
-            normalizeSsn(ssn);
-            return true;
-        } catch (IllegalArgumentException exception) {
-            return false;
-        }
+        return SsnFormatter.isValid(ssn);
     }
 
     public static String maskSsn(String ssn) {
-        return "***-**-" + normalizeSsn(ssn).substring(7);
+        return SsnFormatter.mask(ssn);
     }
 
     public void deposit(double amount) {
-        validateNotFrozen();
-        validatePositiveAmount(amount);
+        AccountValidation.requireActive(this);
+        AccountValidation.requirePositiveAmount(amount);
 
         if (!Double.isFinite(balance + amount)) {
             throw new IllegalArgumentException(
-                "Deposit exceeds account limits."
-            );
+                    "Deposit exceeds account limits.");
         }
 
         balance += amount;
-        recordTransaction(TransactionType.DEPOSIT, amount);
+        Transaction.record(transactionHistory,TransactionType.DEPOSIT, amount, balance);
+    }
+
+    private final List<String> beneficiarySsns = new ArrayList<>();
+
+    public void addBeneficiary(String beneficiarySsn) {
+        AccountValidation.requireActive(this);
+        String normalized = normalizeSsn(beneficiarySsn);
+        if (normalized.equals(ssn)) {
+            throw new IllegalArgumentException("Account owner cannot be their own beneficiary.");
+        }
+        if (beneficiarySsns.contains(normalized)) {
+            throw new IllegalArgumentException("That person is already a beneficiary.");
+        }
+        beneficiarySsns.add(normalized);
+    }
+
+    public List<String> getBeneficiarySsns() {
+        return new ArrayList<>(beneficiarySsns);
     }
 
     public void withdraw(double amount) {
-        validateNotFrozen();
-        validatePositiveAmount(amount);
-
+        AccountValidation.requireActive(this);
+        AccountValidation.requirePositiveAmount(amount);
         boolean overdraft = amount > balance;
-        double newBalance = balance - amount;
-
-        if (overdraft) {
-            newBalance -= OVERDRAFT_FEE;
-        }
-
+        double newBalance = balance - amount - (overdraft ? OVERDRAFT_FEE : 0);
         if (!Double.isFinite(newBalance)) {
-            throw new IllegalArgumentException(
-                "Withdrawal exceeds account limits."
-            );
+            throw new IllegalArgumentException("Withdrawal exceeds account limits.");
         }
-
-        // Show the withdrawal and any resulting overdraft fee separately.
         balance -= amount;
-        recordTransaction(TransactionType.WITHDRAWAL, amount);
-
+        Transaction.record(transactionHistory, TransactionType.WITHDRAWAL, amount, balance);
         if (overdraft) {
             balance -= OVERDRAFT_FEE;
-            recordTransaction(TransactionType.FEE, OVERDRAFT_FEE);
+            Transaction.record(transactionHistory, TransactionType.FEE, OVERDRAFT_FEE, balance);
         }
     }
 
     public void addInterest(double interestRate) {
-        validateNotFrozen();
-        validateInterestRate(interestRate);
-
+        AccountValidation.requireActive(this);
+        AccountValidation.requireInterestRate(interestRate);
         if (balance < 0) {
             throw new IllegalStateException(
-                "Cannot pay interest to an overdrawn account. Resolve the overdraft first."
-            );
+                    "Cannot pay interest to an overdrawn account. Resolve the overdraft first.");
         }
-
-        double interestPayment = balance * (interestRate / 100);
-
-        if (!Double.isFinite(interestPayment)
-                || !Double.isFinite(balance + interestPayment)) {
-            throw new IllegalArgumentException(
-                "Interest payment is too large."
-            );
+        double payment = balance * (interestRate / 100);
+        if (!Double.isFinite(payment) || !Double.isFinite(balance + payment)) {
+            throw new IllegalArgumentException("Interest payment is too large.");
         }
-
-        balance += interestPayment;
-
-        if (interestPayment > 0) {
-            recordTransaction(
-                TransactionType.INTEREST,
-                interestPayment
-            );
+        balance += payment;
+        if (payment > 0) {
+            Transaction.record(transactionHistory, TransactionType.INTEREST, payment, balance);
         }
     }
 
+    
     public void transfer(BankAccount destination, double amount) {
-        validateNotFrozen();
-        validatePositiveAmount(amount);
-        validateSufficientFunds(amount);
-        validateDestination(destination, amount);
+        AccountValidation.requireActive(this);
+        AccountValidation.requirePositiveAmount(amount);
+        AccountValidation.requireSufficientFunds(amount, balance);
+        AccountValidation.requireDestination(this, destination, amount);
 
-        // The receiving account must also be active.
-        destination.validateNotFrozen();
+        AccountValidation.requireActive(destination);
 
         balance -= amount;
-        recordTransaction(TransactionType.TRANSFER_OUT, amount);
+        Transaction.record(transactionHistory,
+            TransactionType.TRANSFER_OUT, amount, balance);
 
         destination.balance += amount;
-        destination.recordTransaction(
-            TransactionType.TRANSFER_IN,
-            amount
-        );
+        Transaction.record(destination.transactionHistory,
+            TransactionType.TRANSFER_IN, amount, destination.balance);
     }
+
 
     public void collectFee(double feeAmount) {
-        validateNotFrozen();
-        validatePositiveAmount(feeAmount);
-        validateSufficientFunds(feeAmount);
+        AccountValidation.requireActive(this);
+        AccountValidation.requirePositiveAmount(feeAmount);
+        AccountValidation.requireSufficientFunds(feeAmount, balance);
 
         balance -= feeAmount;
-        recordTransaction(TransactionType.FEE, feeAmount);
+        Transaction.record(transactionHistory, TransactionType.FEE, feeAmount, balance);
     }
 
-    // Freeze Account functionality.
+    public boolean isLowBalance() {
+        return this.balance < LOW_BALANCE_THRESHOLD;
+    }
 
     public void freeze() {
         frozen = true;
@@ -198,60 +170,9 @@ public class BankAccount {
         return frozen;
     }
 
-    private void validateNotFrozen() {
-        if (frozen) {
-            throw new IllegalStateException(
-                "Transaction declined. " + FROZEN_ACCOUNT_REASON
-            );
-        }
-    }
 
-    private void recordTransaction(
-            TransactionType type, double amount) {
-        transactionHistory.add(
-            new Transaction(type, amount, balance)
-        );
-    }
-
-    private void validatePositiveAmount(double amount) {
-        if (!Double.isFinite(amount) || amount <= 0) {
-            throw new IllegalArgumentException(
-                "Amount must be positive and finite."
-            );
-        }
-    }
-
-    private void validateSufficientFunds(double amount) {
-        if (amount > balance) {
-            throw new IllegalArgumentException(
-                "Insufficient funds."
-            );
-        }
-    }
-
-    private void validateInterestRate(double interestRate) {
-        if (!Double.isFinite(interestRate)
-                || interestRate < 0) {
-            throw new IllegalArgumentException(
-                "Interest rate must be a non-negative number."
-            );
-        }
-    }
-
-    private void validateDestination(
-            BankAccount destination, double amount) {
-
-        if (destination == null || destination == this) {
-            throw new IllegalArgumentException(
-                "Invalid destination account."
-            );
-        }
-
-        if (!Double.isFinite(destination.balance + amount)) {
-            throw new IllegalArgumentException(
-                "Transfer exceeds account limits."
-            );
-        }
+    public AccountType getAccountType() {
+        return accountType;
     }
 
     public String getAccountNumber() {
@@ -300,18 +221,40 @@ public class BankAccount {
     }
 
     public static class Transaction {
-
         private final TransactionType type;
         private final double amount;
         private final double balanceAfter;
+        private final LocalDate date;
+
+        private static void record(
+            List<Transaction> history,
+            TransactionType type,
+            double amount,
+            double balance){
+                history.add(new Transaction(type, amount, balance));
+
+        }
 
         public Transaction(
-                TransactionType type,
-                double amount,
-                double balanceAfter) {
+            TransactionType type,
+            double amount,
+            double balanceAfter) {
+            this(type, amount, balanceAfter, LocalDate.now());
+        }
+
+        public Transaction(
+            TransactionType type,
+            double amount,
+            double balanceAfter,
+            LocalDate date) {
             this.type = type;
             this.amount = amount;
             this.balanceAfter = balanceAfter;
+            this.date = date;
+        }
+
+        public LocalDate getDate() {
+            return date;
         }
 
         public TransactionType getType() {

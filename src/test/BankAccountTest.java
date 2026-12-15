@@ -1,4 +1,3 @@
-
 package test;
 
 import main.BankAccount;
@@ -103,6 +102,22 @@ public class BankAccountTest {
         assertEquals(TransactionType.TRANSFER_IN, in.getType());
         assertEquals(40, in.getAmount(), 0.01);
         assertEquals(40, in.getBalanceAfter(), 0.01);
+    }
+
+    @Test
+    void isLowBalance_returnsTrueWhenBalanceIsBelowThreshold() {
+        BankAccount account = new BankAccount("123-45-6789");
+        account.deposit(999.99);
+
+        assertTrue(account.isLowBalance());
+    }
+
+    @Test
+    void isLowBalance_returnsFalseWhenBalanceMeetsOrExceedsThreshold() {
+        BankAccount account = new BankAccount("123-45-6789");
+        account.deposit(1000.00);
+
+        assertFalse(account.isLowBalance());
     }
 
     @Test
@@ -242,8 +257,7 @@ public class BankAccountTest {
         account2.deposit(50);
         account1.transfer(account2, 30);
 
-        double totalBalance =
-            account1.getBalance() + account2.getBalance();
+        double totalBalance = account1.getBalance() + account2.getBalance();
 
         assertEquals(150, totalBalance, 0.0001);
     }
@@ -561,8 +575,7 @@ public class BankAccountTest {
     public void testAccountNumberIsEightDigits() {
         BankAccount account = new BankAccount(TEST_SSN);
         assertTrue(
-            account.getAccountNumber().matches("\\d{8}")
-        );
+                account.getAccountNumber().matches("\\d{8}"));
     }
 
     @Test
@@ -571,9 +584,8 @@ public class BankAccountTest {
         BankAccount second = new BankAccount(TEST_SSN);
 
         assertNotEquals(
-            first.getAccountNumber(),
-            second.getAccountNumber()
-        );
+                first.getAccountNumber(),
+                second.getAccountNumber());
     }
 
     @Test
@@ -597,16 +609,14 @@ public class BankAccountTest {
         assertEquals(3, history.size());
 
         assertEquals(
-            TransactionType.WITHDRAWAL,
-            history.get(1).getType()
-        );
+                TransactionType.WITHDRAWAL,
+                history.get(1).getType());
         assertEquals(-20,
                 history.get(1).getBalanceAfter(), 0.01);
 
         assertEquals(
-            TransactionType.FEE,
-            history.get(2).getType()
-        );
+                TransactionType.FEE,
+                history.get(2).getType());
         assertEquals(10,
                 history.get(2).getAmount(), 0.01);
         assertEquals(-30,
@@ -668,9 +678,8 @@ public class BankAccountTest {
         account.freeze();
 
         IllegalStateException error = assertThrows(
-            IllegalStateException.class,
-            () -> account.deposit(10)
-        );
+                IllegalStateException.class,
+                () -> account.deposit(10));
 
         assertTrue(error.getMessage().contains("security review"));
         assertThrows(IllegalStateException.class,
@@ -765,5 +774,162 @@ public class BankAccountTest {
                 account.getBalance(), 0.01);
         assertEquals(historySize,
                 account.getTransactionHistory().size());
+    }
+
+    // Beneficiary tests.
+
+    private static final String BENEFICIARY_SSN = "345-67-8901";
+    private static final String SECOND_BENEFICIARY_SSN = "456-78-9012";
+
+    @Test
+    public void newAccountHasNoBeneficiaries() {
+        assertTrue(new BankAccount(TEST_SSN).getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void addBeneficiaryStoresSsn() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void addBeneficiaryNormalizesSsnWithoutDashes() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary("345678901");
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void addBeneficiaryTrimsWhitespace() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary("  345-67-8901  ");
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void accountCanHaveMultipleBeneficiaries() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+        account.addBeneficiary(SECOND_BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN, SECOND_BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsInvalidSsn() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("12345"));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("abc-de-fghi"));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("000-12-3456"));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(""));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsNullSsn() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(null));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsDuplicateInEitherFormat() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(BENEFICIARY_SSN));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("345678901"));
+
+        assertEquals(1, account.getBeneficiarySsns().size());
+    }
+
+    @Test
+    public void addBeneficiaryRejectsAccountOwner() {
+        BankAccount account = new BankAccount(TEST_SSN);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary(TEST_SSN));
+        assertThrows(IllegalArgumentException.class,
+                () -> account.addBeneficiary("123456789"));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void accountWithoutOwnerSsnCanHaveBeneficiaries() {
+        BankAccount account = new BankAccount();
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(List.of(BENEFICIARY_SSN),
+                account.getBeneficiarySsns());
+    }
+
+    @Test
+    public void frozenAccountRejectsNewBeneficiary() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.freeze();
+
+        assertThrows(IllegalStateException.class,
+                () -> account.addBeneficiary(BENEFICIARY_SSN));
+
+        assertTrue(account.getBeneficiarySsns().isEmpty());
+    }
+
+    @Test
+    public void unfrozenAccountAcceptsBeneficiaryAgain() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.freeze();
+        account.unfreeze();
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(1, account.getBeneficiarySsns().size());
+    }
+
+    @Test
+    public void beneficiaryListIsACopy() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        List<String> snapshot = account.getBeneficiarySsns();
+        account.addBeneficiary(SECOND_BENEFICIARY_SSN);
+
+        assertEquals(1, snapshot.size());
+        assertEquals(2, account.getBeneficiarySsns().size());
+    }
+
+    @Test
+    public void addingBeneficiaryDoesNotChangeBalanceOrHistory() {
+        BankAccount account = new BankAccount(TEST_SSN);
+        account.deposit(100);
+
+        account.addBeneficiary(BENEFICIARY_SSN);
+
+        assertEquals(100, account.getBalance(), 0.01);
+        assertEquals(1, account.getTransactionHistory().size());
     }
 }
