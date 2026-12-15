@@ -31,6 +31,10 @@ final class TransferMenuActions {
         BankAccount target = ui.selectAccount("Which account would you like to transfer to?");
         Double amount = ui.readNumber("How much would you like to transfer: ");
         if (amount == null) return;
+        if (!ui.confirmTransaction(TransactionReview.transfer(
+            source.getAccountNumber(), target.getAccountNumber(), amount))) {
+        return;
+        }
         try {
             bank.transferBetweenOwnAccounts(source, target, amount);
             System.out.println("Transfer complete.");
@@ -45,6 +49,10 @@ final class TransferMenuActions {
         String number = ui.readLine("Enter the recipient's account number: ");
         Double amount = ui.readNumber("How much would you like to transfer: ");
         if (amount == null) return;
+        if (!ui.confirmTransaction(TransactionReview.transfer(
+            source.getAccountNumber(), number, amount))) {
+        return;
+        }   
         try {
             bank.transferToAccountNumber(source, number, amount);
             System.out.printf("Transfer to account #%s complete.%n", number);
