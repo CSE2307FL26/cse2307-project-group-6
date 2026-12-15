@@ -21,7 +21,7 @@ public class MainMenu {
         accounts = new AccountMenuActions(bank, ui);
         transfers = new TransferMenuActions(bank, ui);
         admin = new AdminMenuActions(bank, ui);
-         history = new HistoryMenuActions(bank, ui);
+        history = new HistoryMenuActions(bank, ui);
         BankAccount sample = bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
         System.out.printf(
                 "(Sample customer account for testing transfers: #%s)%n",
