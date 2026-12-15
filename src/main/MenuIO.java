@@ -57,6 +57,18 @@ final class MenuIO {
         return input.nextLine().trim();
     }
 
+    boolean confirmTransaction(String details) {
+        System.out.println("\nPlease review your transaction:");
+        System.out.println(details);
+        System.out.println("1. Confirm");
+        System.out.println("2. Cancel");
+        if (readSelection(2, "Please make a selection: ") == 1) {
+            return true;
+        }
+        System.out.println("Transaction cancelled.");
+        return false;
+    }
+
     BankAccount selectAccount(String prompt) {
         int count = bank.getNumberOfAccounts();
         if (count == 1) {

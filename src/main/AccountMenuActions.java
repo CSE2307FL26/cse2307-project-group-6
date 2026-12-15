@@ -22,6 +22,10 @@ final class AccountMenuActions {
                 "How much would you like to deposit: ");
         if (amount == null)
             return;
+        if (!ui.confirmTransaction(TransactionReview.deposit(
+            account.getAccountNumber(), amount))) {
+        return;
+        }
         try {
             account.deposit(amount);
             ui.printBalance(account);
@@ -48,6 +52,10 @@ final class AccountMenuActions {
                 "How much would you like to withdraw: ");
         if (amount == null)
             return;
+        if (!ui.confirmTransaction(TransactionReview.withdrawal(
+            account.getAccountNumber(), amount, account.getBalance()))) {
+        return;
+        }
         try {
             account.withdraw(amount);
             ui.printBalance(account);
