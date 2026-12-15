@@ -12,6 +12,7 @@ public class MainMenu {
     private final AccountMenuActions accounts;
     private final TransferMenuActions transfers;
     private final AdminMenuActions admin;
+    private final HistoryMenuActions history;
 
     public MainMenu() {
         Scanner scanner = new Scanner(System.in);
@@ -20,6 +21,7 @@ public class MainMenu {
         accounts = new AccountMenuActions(bank, ui);
         transfers = new TransferMenuActions(bank, ui);
         admin = new AdminMenuActions(bank, ui);
+         history = new HistoryMenuActions(bank, ui);
         BankAccount sample = bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
         System.out.printf(
                 "(Sample customer account for testing transfers: #%s)%n",
@@ -35,6 +37,7 @@ public class MainMenu {
                         account.getAccountNumber());
             }
         }
+        history.displayRecentTransactions();
         System.out.println("1. Make a deposit");
         System.out.println("2. View transaction history");
         System.out.println("3. Transfer to another account");
@@ -59,7 +62,7 @@ public class MainMenu {
     public void processInput(int selection) {
         switch (selection) {
             case 1 -> accounts.performDeposit();
-            case 2 -> accounts.viewTransactionHistory();
+            case 2 -> history.viewTransactionHistory();
             case 3 -> transfers.performTransfer();
             case 4 -> accounts.displayBalance();
             case 5 -> accounts.performWithdraw();

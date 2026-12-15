@@ -4,7 +4,6 @@ package main;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Locale;
 
 final class AccountMenuActions {
@@ -104,31 +103,6 @@ final class AccountMenuActions {
         } catch (IllegalArgumentException | IllegalStateException exception) {
             ui.printFailure("Add beneficiary", exception);
         }
-    }
-
-    void viewTransactionHistory() {
-        BankAccount account = ui.selectAccount(
-                "Which account's history would you like to view?");
-        List<BankAccount.Transaction> history = account.getTransactionHistory();
-        if (history.isEmpty()) {
-            System.out.println("No transactions yet.");
-            return;
-        }
-        System.out.println("Transaction history:");
-        System.out.printf(
-                "%-14s %12s %14s%n", "Type", "Amount", "Balance");
-        for (BankAccount.Transaction transaction : history) {
-            printTransaction(transaction);
-        }
-    }
-
-    private void printTransaction(BankAccount.Transaction transaction) {
-        String sign = transaction.getType().isCredit() ? "+" : "-";
-        System.out.printf(
-                "%-14s %12s %14s%n",
-                transaction.getType().getLabel(),
-                String.format("%s$%.2f", sign, transaction.getAmount()),
-                String.format("$%.2f", transaction.getBalanceAfter()));
     }
 
     void exportTransactionHistory() {
