@@ -1,6 +1,7 @@
 
 package main;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -223,6 +224,7 @@ public class BankAccount {
         private final TransactionType type;
         private final double amount;
         private final double balanceAfter;
+        private final LocalDate date;
 
         private static void record(
             List<Transaction> history,
@@ -234,12 +236,25 @@ public class BankAccount {
         }
 
         public Transaction(
-                TransactionType type,
-                double amount,
-                double balanceAfter) {
+            TransactionType type,
+            double amount,
+            double balanceAfter) {
+            this(type, amount, balanceAfter, LocalDate.now());
+        }
+
+        public Transaction(
+            TransactionType type,
+            double amount,
+            double balanceAfter,
+            LocalDate date) {
             this.type = type;
             this.amount = amount;
             this.balanceAfter = balanceAfter;
+            this.date = date;
+        }
+
+        public LocalDate getDate() {
+            return date;
         }
 
         public TransactionType getType() {
