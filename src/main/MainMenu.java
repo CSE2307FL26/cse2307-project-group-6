@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public class MainMenu {
     private static final String SAMPLE_CUSTOMER_SSN = "234-56-7890";
-    private static final int EXIT_SELECTION = 14;
+    private static final int EXIT_SELECTION = 15;
 
     private final Bank bank;
     private final MenuIO ui;
@@ -13,6 +13,7 @@ public class MainMenu {
     private final TransferMenuActions transfers;
     private final AdminMenuActions admin;
     private final HistoryMenuActions history;
+    private final AtmMenuActions atms;
 
     public MainMenu() {
         Scanner scanner = new Scanner(System.in);
@@ -22,6 +23,7 @@ public class MainMenu {
         transfers = new TransferMenuActions(bank, ui);
         admin = new AdminMenuActions(bank, ui);
         history = new HistoryMenuActions(bank, ui);
+        atms = new AtmMenuActions(ui);
         BankAccount sample = bank.openAccountForOtherCustomer(SAMPLE_CUSTOMER_SSN);
         System.out.printf(
                 "(Sample customer account for testing transfers: #%s)%n",
@@ -51,7 +53,8 @@ public class MainMenu {
         System.out.println("11. Credit Score");
         System.out.println("12. Export transaction history to CSV");
         System.out.println("13. Add beneficiary");
-        System.out.println("14. Exit the app");
+        System.out.println("14. Find closest ATM");
+        System.out.println("15. Exit the app");
     }
 
     public int getUserSelection(int maximum) {
@@ -74,7 +77,8 @@ public class MainMenu {
             case 11 -> accounts.creditScore();
             case 12 -> accounts.exportTransactionHistory();
             case 13 -> accounts.addBeneficiary();
-            case 14 -> System.out.println(
+            case 14 -> atms.findClosestAtm();
+            case 15 -> System.out.println(
                     "Thank you for using the 237 Bank App!");
             default -> System.out.println("Invalid selection.");
         }
