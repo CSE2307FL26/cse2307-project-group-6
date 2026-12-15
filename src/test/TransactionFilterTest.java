@@ -67,6 +67,42 @@ public class TransactionFilterTest {
     }
 
     @Test
+    void byTypeReturnsOnlyMatchingType() {
+        assertEquals(List.of(withdrawal),
+                TransactionFilter.byType(history, TransactionType.WITHDRAWAL));
+    }
+
+    @Test
+    void byTypeReturnsEmptyWhenNothingMatches() {
+        assertTrue(TransactionFilter.byType(
+                history, TransactionType.INTEREST).isEmpty());
+    }
+
+    @Test
+    void byAmountIncludesMinimumAndMaximum() {
+        assertEquals(List.of(withdrawal, fee),
+                TransactionFilter.byAmount(history, 10, 30));
+    }
+
+    @Test
+    void byAmountRejectsMinimumAboveMaximum() {
+        assertThrows(IllegalArgumentException.class,
+                () -> TransactionFilter.byAmount(history, 50, 10));
+    }
+
+    @Test
+    void byDateIncludesStartAndEndDates() {
+        assertEquals(List.of(deposit, withdrawal),
+                TransactionFilter.byDate(history, DEC_1, DEC_5));
+    }
+
+    @Test
+    void byDateRejectsStartAfterEnd() {
+        assertThrows(IllegalArgumentException.class,
+                () -> TransactionFilter.byDate(history, DEC_10, DEC_1));
+    }
+
+    @Test
     void newTransactionsAreDatedToday() {
         LocalDate before = LocalDate.now();
         BankAccount account = new BankAccount();
